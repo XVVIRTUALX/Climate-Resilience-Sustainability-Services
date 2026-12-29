@@ -7,12 +7,12 @@
 <style>
 body { margin:0; font-family: Arial, Helvetica, sans-serif; background: linear-gradient(180deg,#0f1f0f,#061306); color: #ffffff; }
 .container { max-width:1000px; margin:auto; padding:20px; }
-.title { text-align:center; font-size:28px; font-weight:bold; color:#2c6e91; margin-bottom:20px; }
+.title { text-align:center; font-size:28px; font-weight:bold; color:#eaf4ed; margin-bottom:20px; }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
 .box { background:#a0d8ef; border:1px solid #2c6e91; border-radius:12px; padding:18px; font-size:0.95em; box-shadow:0 6px 14px rgba(0,0,0,0.4); text-align:center; }
-.box h2 { color:#ffffff; }
-.box p { margin-bottom:12px; }
-.btn { background: linear-gradient(180deg,#2c6e91,#1b4f6f); color:white; padding:10px 18px; border-radius:6px; text-decoration:none; font-weight:bold; }
+.box h2 { color:#153b4b; }
+.box p { margin-bottom:16px; color:#173b4a; }
+.btn { background: linear-gradient(180deg,#2c6e91,#1b4f6f); color:white; padding:10px 18px; border-radius:6px; text-decoration:none; font-weight:bold; display:inline-block; }
 .btn:hover { background: linear-gradient(180deg,#3f8bbf,#1a3d5a); }
 @media(max-width:700px){ .grid{ grid-template-columns:1fr; } }
 </style>
@@ -37,11 +37,12 @@ body { margin:0; font-family: Arial, Helvetica, sans-serif; background: linear-g
       <a href="air.html" class="btn">Start Air Monitoring</a>
     </div>
     <div class="box">
-      <h2>Lab / Nuclear Tracking</h2>
-      <p>Specialized monitoring for lab environments, including nuclear-related scenarios.</p>
+      <h2>Laboratory &amp; separate radiation records</h2>
+      <p>Record specific laboratory oxygen measurements and independently measured radiological results; oxygen does not establish radiation levels.</p>
       <a href="lab.html" class="btn">Start Lab Monitoring</a>
     </div>
   </div>
+<p style="text-align:center;margin:24px"><a class="btn" href="index.html">Back to services</a></p>
 </div>
 </body>
 </html>

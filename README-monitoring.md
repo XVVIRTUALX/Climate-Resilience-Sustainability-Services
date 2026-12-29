@@ -1,0 +1,29 @@
+# CRSS Environmental Monitoring v1
+Continuation of the existing Climate-Resilience-Sustainability-Services site.
+The public service pages and URLs are preserved. Existing original backup directories are not edited.
+
+## Run
+Serve the repository from an HTTPS static host or locally:
+```sh
+python -m http.server 8000
+```
+Open http://localhost:8000/ and choose **Open environmental monitoring**. The four original Oxygen Security URLs now load the same tool with their own default workspace. No packages, server database, API key or live instrument connection is needed. A browser with ES modules and Web Crypto is required. Do not use sensitive records on an untrusted device.
+
+## Workflow
+Choose a workspace; record instrument/sample, measurement, timestamp, method, quality and context. Select a single parameter, site and instrument series for a chart. Simulated values are isolated by source and labelled. Unreviewed readings are never declared validated. There are no safety or compliance thresholds. The register displays up to 500 filtered records; all are included in exports. Switching workspaces retains the current session. Following a page link or closing the tab loses unsaved records.
+
+Import a documented normalized CSV (template button) or the versioned JSON archive. A batch is rejected without changes if one row conflicts or has invalid units/fields. Existing original Oxygen Security JSON can be imported using its original workspace and legacy import mode; the old ocean phytoplankton text is retained as notes without inventing a unit. Original records are not upgraded to calibrated.
+
+Use **Export encrypted** to create an AES-256-GCM archive (PBKDF2-SHA256, 600,000 iterations, fresh salt/nonce); keep the passphrase separately. Test restore and save a second independent copy. There is an explicit unencrypted JSON export for nonconfidential data. Data is held in memory only; no browser storage, analytics or remote submissions. The code is public; do not put observations, credentials, personal data, protected IP or archive files in GitHub. Encryption is not protection against a compromised endpoint. Downloads are browser-managed; USB location must be verified.
+
+## CSV contract
+Exact header: module,site,device,sample,parameter,value,unit,observedAt,method,quality,calibrationDate,notes,source
+See monitor/core.mjs for module and parameter identifiers and exact unit strings. Time must be ISO 8601 with seconds and a UTC offset or Z. Local form time is converted to UTC. Record interval/boundaries for cumulative quantities; use method/notes for context; calibration date is optional. Source enum: manual, instrument-file, laboratory-report, legacy, demo. Quality enum: unreviewed, checked, suspect, invalid. 'Checked' denotes operator review only; never certified. Duplicate identity includes module/site/device/sample/parameter/timestamp. Use unique sample IDs for replicates. Records cannot be silently overwritten; corrections require a separately identified re-observation and documented reason.
+
+## Instrument commissioning
+See monitor/equipment.html for professional reference candidates and manufacturer references. A future adapter must be built and tested for the actual hardware/export, units, calibration and clock. This version is for observation and planning only: no remote data feeds, forecasting, safety alarms, automatic controls, regulatory calculations, clinical use or patent disclosures. Carbon data are activity records only, not an emissions inventory.
+
+## Tests
+```sh
+node --test tests/monitor.test.mjs
+```

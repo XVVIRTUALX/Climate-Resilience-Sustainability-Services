@@ -1,0 +1,67 @@
+<!doctype html><html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Equipment guide | CRSS</title><link rel="stylesheet" href="monitor.css"></head><body>
+<header class="top"><a class="brand" href="../index.html">CRSS <span>Climate Resilience Sustainability Services</span></a><a class="header-link" href="index.html">Back to monitoring</a></header>
+<main class="guide"><h1>Monitoring equipment</h1><p class="intro">Professional reference candidates for field, laboratory and climate monitoring. These are benchmarks, not a procurement ranking or a claim of instrument compatibility. Select according to accuracy, resolution, sample matrix, calibration, maintenance and budget.</p>
+<section class="panel"><h2>Instrument shortlist</h2><div class="table-wrap"><table><thead><tr><th>Research area</th><th>Reference instruments</th><th>Potential integration</th></tr></thead><tbody>
+<tr><td>Freshwater &amp; coastal water</td><td><a href="https://www.ysi.com/File%20Library/Documents/Specification%20Sheets/YSI-EXO-S-Specification-Sheet.pdf">YSI EXO-S series</a> and <a href="https://www.in-situ.com/pub/media/support/documents/Aqua-TROLL-600-Manual.pdf">In-Situ Aqua TROLL 600</a>; configured sensors for oxygen, temperature, pH, conductivity and other water parameters.</td><td>Vendor log export first; SDI-12 or RS485/Modbus via model-specific hardware and documentation.</td></tr>
+<tr><td>Oceanographic profiling</td><td><a href="https://www.seabird.com/products/sbe-19plus-v2-seacat-ctd?id=60761421596">Sea-Bird SBE 19plus V2 SeaCAT</a> CTD; auxiliary sensor options include dissolved oxygen and fluorescence.</td><td>Vendor export; configured auxiliary data channels. Pressure-to-depth conversion needs a documented method.</td></tr>
+<tr><td>Oxygen research</td><td><a href="https://www.pyroscience.com/en/products/all-meters/fso2-c2">PyroScience FireSting-O2</a>, USB fibre-optic meter; choose a probe and compensation method for the actual sample medium.</td><td>Vendor logger export. Gas-phase percent by volume is a different quantity from dissolved mg/L.</td></tr>
+<tr><td>Plankton &amp; ecosystem observations</td><td><a href="https://docs.turnerdesigns.com/t2/doc/manuals/998-2300.pdf">Turner Designs C3 / C6P</a> fluorometers.</td><td>C-Soft log export; calibrate fluorescence to concentration independently. Fluorescence is not a direct cell count or toxin test.</td></tr>
+<tr><td>Weather &amp; climate</td><td><a href="https://docs.vaisala.com/r/M211607EN-AB/en-US/GUID-460F493D-B608-4BC3-89F5-17460F6BA4E8/GUID-3D9CAFB5-35B5-4215-A5C6-37A17565D92E/GUID-E6912022-5F36-44DF-90CA-2721236D948C">Vaisala WXT536</a> weather transmitter.</td><td>Measure six weather parameters. Select actual interface and logger from the installed model's documentation.</td></tr>
+<tr><td>Flood stage &amp; water level</td><td><a href="https://www.ott.com/download/technical-note-sensor-selection-guide-surface-water-2/">OTT RLS radar</a> water-level sensor.</td><td>SDI-12 logger; surveyed datum and installation verification. No flood-warning certification.</td></tr>
+<tr><td>Field data infrastructure</td><td><a href="https://help.campbellsci.com/CR1000X/Content/shared/Communication/sdi-12-sensor.htm">Campbell Scientific CR1000X</a> data logger.</td><td>Field logger/gateway, not a substitute for sensors. Export timestamped readings into the CRSS template.</td></tr>
+<tr><td>Radiological or microbiological analysis</td><td>Appropriately qualified laboratory, specified analytical method, analyte and reporting limit; specialist radiation instrument for dose-rate observations.</td><td>Record actual laboratory reports, not estimated radiation or bacterial counts from unrelated sensors.</td></tr>
+</tbody></table></div></section>
+<section class="panel"><h2>Connection plan</h2><ol><li>Confirm available instrument, exact model, sensors and intended sample medium.</li><li>Document calibration, firmware, output units, timestamp and sampling interval.</li><li>Test manufacturer log export against displayed readings or a reference.</li><li>Map verified vendor columns into the CRSS CSV template using the exact parameter and unit codes.</li><li>Validate against original exports, flagged readings and calibration records before any live adapter.</li></ol><p>Version 1 supports manual entry and normalized CSV / JSON files. It does not connect to USB, Bluetooth, Modbus, SDI-12 or any device automatically. Do not rely on this tool for workplace oxygen alarms, drinking-water approval or radiological safety.</p><a href="index.html">Open monitoring workspace →</a></section>
+<section class="panel"><h2>CSV parameter reference</h2><p>Use the exact code and unit in the template. Document the measurement method and context; do not convert units without an independently verified conversion.</p><div class="table-wrap"><table><thead><tr><th>Parameter code</th><th>Measurement</th><th>Unit</th><th>Workspace codes</th></tr></thead><tbody><tr><td><code>do_mg_l</code></td><td>Dissolved oxygen</td><td>mg/L</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>do_sat</code></td><td>Dissolved oxygen saturation</td><td>%</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>water_temp</code></td><td>Water temperature</td><td>°C</td><td>freshwater, ocean, lab, water, aquaculture, climate</td></tr>
+<tr><td><code>air_temp</code></td><td>Air temperature</td><td>°C</td><td>air, climate, farming</td></tr>
+<tr><td><code>ph</code></td><td>pH</td><td>pH</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>conductivity</code></td><td>Electrical conductivity</td><td>µS/cm</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>specific_conductance</code></td><td>Specific conductance (25 °C)</td><td>µS/cm</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>salinity</code></td><td>Practical salinity</td><td>PSS-78</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>turbidity</code></td><td>Turbidity</td><td>NTU</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>nitrate_n</code></td><td>Nitrate as nitrogen</td><td>mg N/L</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>phosphorus_p</code></td><td>Total phosphorus as P</td><td>mg P/L</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>e_coli_mpn</code></td><td>E. coli (MPN method)</td><td>MPN/100 mL</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>e_coli_cfu</code></td><td>E. coli (culture count)</td><td>CFU/100 mL</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>chl_a</code></td><td>Chlorophyll-a concentration</td><td>µg/L</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>phyto</code></td><td>Phytoplankton count</td><td>cells/mL</td><td>ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>water_depth</code></td><td>Sampling depth</td><td>m</td><td>freshwater, ocean, lab, water, aquaculture</td></tr>
+<tr><td><code>river_level</code></td><td>Water level relative to stated datum</td><td>m</td><td>freshwater, water, climate</td></tr>
+<tr><td><code>flow</code></td><td>Stream discharge</td><td>m³/s</td><td>freshwater, water, climate</td></tr>
+<tr><td><code>gas_o2</code></td><td>Gas-phase oxygen</td><td>% vol</td><td>air, lab</td></tr>
+<tr><td><code>gas_o2_ppm</code></td><td>Gas-phase oxygen</td><td>ppmv</td><td>air, lab</td></tr>
+<tr><td><code>co2</code></td><td>Atmospheric CO₂</td><td>ppmv</td><td>air</td></tr>
+<tr><td><code>pm25</code></td><td>PM2.5 mass concentration</td><td>µg/m³</td><td>air</td></tr>
+<tr><td><code>pm10</code></td><td>PM10 mass concentration</td><td>µg/m³</td><td>air</td></tr>
+<tr><td><code>rainfall</code></td><td>Rainfall (measurement interval required)</td><td>mm</td><td>freshwater, climate, farming</td></tr>
+<tr><td><code>rh</code></td><td>Relative humidity</td><td>%</td><td>air, climate</td></tr>
+<tr><td><code>pressure</code></td><td>Atmospheric pressure</td><td>hPa</td><td>air, climate</td></tr>
+<tr><td><code>wind_speed</code></td><td>Wind speed</td><td>m/s</td><td>climate, energy</td></tr>
+<tr><td><code>wind_dir</code></td><td>Wind direction (degrees from north)</td><td>°</td><td>climate</td></tr>
+<tr><td><code>soil_moisture</code></td><td>Volumetric soil water content</td><td>%</td><td>climate, farming</td></tr>
+<tr><td><code>soil_temp</code></td><td>Soil temperature</td><td>°C</td><td>climate, farming</td></tr>
+<tr><td><code>soil_ph</code></td><td>Soil pH</td><td>pH</td><td>farming</td></tr>
+<tr><td><code>ammonia_n</code></td><td>Total ammonia nitrogen</td><td>mg N/L</td><td>water, aquaculture</td></tr>
+<tr><td><code>nitrite_n</code></td><td>Nitrite as nitrogen</td><td>mg N/L</td><td>water, aquaculture</td></tr>
+<tr><td><code>biomass</code></td><td>Stock biomass</td><td>kg</td><td>aquaculture</td></tr>
+<tr><td><code>feed</code></td><td>Feed used</td><td>kg</td><td>aquaculture</td></tr>
+<tr><td><code>mortality</code></td><td>Mortality count</td><td>count</td><td>aquaculture</td></tr>
+<tr><td><code>shell_length</code></td><td>Shell length</td><td>mm</td><td>aquaculture</td></tr>
+<tr><td><code>survival</code></td><td>Survival rate</td><td>%</td><td>aquaculture</td></tr>
+<tr><td><code>activity_bq_l</code></td><td>Radionuclide activity (laboratory report only)</td><td>Bq/L</td><td>lab</td></tr>
+<tr><td><code>dose_rate</code></td><td>Ambient radiation dose rate (separate instrument)</td><td>µSv/h</td><td>lab</td></tr>
+<tr><td><code>electricity</code></td><td>Electricity consumed</td><td>kWh</td><td>carbon, energy</td></tr>
+<tr><td><code>fuel</code></td><td>Liquid fuel consumed</td><td>L</td><td>carbon</td></tr>
+<tr><td><code>travel</code></td><td>Travel distance</td><td>km</td><td>carbon</td></tr>
+<tr><td><code>emissions</code></td><td>Reported greenhouse gas emissions</td><td>kg CO₂e</td><td>carbon</td></tr>
+<tr><td><code>generation</code></td><td>Electricity generated</td><td>kWh</td><td>energy</td></tr>
+<tr><td><code>solar_irradiance</code></td><td>Solar irradiance</td><td>W/m²</td><td>energy</td></tr>
+<tr><td><code>power</code></td><td>Instantaneous electrical power</td><td>W</td><td>energy</td></tr>
+<tr><td><code>harvest</code></td><td>Harvest mass</td><td>kg</td><td>farming</td></tr>
+<tr><td><code>irrigation</code></td><td>Irrigation water used</td><td>L</td><td>farming</td></tr>
+<tr><td><code>landfill</code></td><td>Waste sent to landfill</td><td>kg</td><td>waste</td></tr>
+<tr><td><code>recycling</code></td><td>Material recycled</td><td>kg</td><td>waste</td></tr>
+<tr><td><code>reuse</code></td><td>Material reused</td><td>kg</td><td>waste</td></tr>
+<tr><td><code>compost</code></td><td>Material composted</td><td>kg</td><td>waste</td></tr></tbody></table></div></section></main></body></html>
