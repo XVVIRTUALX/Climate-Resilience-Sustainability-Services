@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Waste Reduction | CRSS</title>
+  <link rel="stylesheet" href="../monitor/monitor.css">
+</head>
+<body data-start="waste" data-scope="waste">
+  <header class="top">
+    <a href="index.html" class="brand">CRSS <span>Climate Resilience Sustainability Services</span></a>
+    <a href="index.html" class="header-link" id="equipmentLink">Back to service</a>
+  </header>
+  <div class="shell">
+    <aside>
+      <div class="side-label" id="sideLabel">Monitoring workspaces</div>
+      <nav id="nav" aria-label="Monitoring workspaces"></nav>
+      <div id="roleNav" hidden><div class="side-label">App functions</div><nav id="workflows" aria-label="Role-specific app functions"></nav></div>
+      <div class="aside-note">PūtaiaoTech · Environmental observations<br>Local session • No live connection</div>
+    </aside>
+    <main>
+      <p class="eyebrow" id="eyebrow">ENVIRONMENTAL OBSERVATIONS</p>
+      <h1 id="heading">Waste Reduction</h1>
+      <p class="intro" id="description"></p>
+      <section id="roleContext" class="role-context" hidden>
+        <p id="roleNames" class="role-names"></p>
+        <div class="role-task"><div><strong id="workflowTitle"></strong><p id="workflowDescription"></p></div><span class="scope-tag" id="scopeTag">Dedicated app</span></div>
+      </section>
+      <div class="notice"><strong>Field research prototype.</strong> No equipment is connected. No compliance, water-safety, gas-safety, radiation-safety or emergency determinations are made. Use a trusted device; use site-specific validated methods. Records remain in this session until exported.</div>
+      <section class="metrics" aria-label="Session summary">
+        <div><span>Real / legacy readings</span><strong id="count">0</strong></div>
+        <div><span>Awaiting review</span><strong id="reviewCount">0</strong></div>
+        <div><span>Suspect or invalid</span><strong id="flagCount">0</strong></div>
+        <div><span>Simulated readings</span><strong id="demoCount">0</strong></div>
+      </section>
+      <div class="columns">
+        <section class="panel" id="record">
+          <h2 id="recordTitle">Record a measurement</h2>
+          <form id="reading">
+            <div class="form-grid">
+              <label><span id="siteLabel">Site / station code</span><input name="site" required maxlength="100" placeholder="e.g. STREAM-01"></label>
+              <label><span id="deviceLabel">Device / instrument ID</span><input name="device" required maxlength="100" placeholder="Model or serial / lab ID"></label>
+              <label><span id="sampleLabel">Sample / replicate ID</span><input name="sample" maxlength="100" placeholder="Optional, unique for replicates"></label>
+              <label>Observed date & time (local)<input name="observedAt" type="datetime-local" step="1" required></label>
+              <label>Parameter<select name="parameter" id="parameter" required></select></label>
+              <label>Value <span id="unit"></span><input type="number" step="any" name="value" required placeholder="Measured number"></label>
+              <label><span id="methodLabel">Method / protocol</span><input name="method" maxlength="200" required placeholder="e.g. optical DO; method version"></label>
+              <label>Calibration date (if known)<input type="date" name="calibrationDate"></label>
+              <label>Data source<select name="source"><option value="manual">Manually entered measurement</option><option value="laboratory-report">Laboratory report</option><option value="demo">Simulated practice (not evidence)</option></select></label>
+              <label>Quality status<select name="quality"><option value="unreviewed">Unreviewed</option><option value="checked">Operator checked</option><option value="suspect">Suspect – explain</option><option value="invalid">Invalid – retain evidence</option></select></label>
+            </div>
+            <label>Context / notes<textarea maxlength="2000" rows="3" name="notes" placeholder="Sampling depth, weather, correction, observation interval, lab reporting limits or reason for flag."></textarea></label>
+            <button class="primary" type="submit">Add reading</button>
+          </form>
+          <p class="small">Use a new sample identifier for legitimate replicate readings. Conflicting entries are rejected rather than silently overwritten.</p>
+        </section>
+        <section class="panel trend">
+          <div class="section-head"><h2>Measurement trend</h2><button type="button" id="demo" class="secondary">Load simulated data</button></div>
+          <label>Site · device · parameter<select id="series"><option value="">No series available</option></select></label>
+          <div id="chartEmpty" class="empty">Add readings or load clearly labelled simulated data to plot a trend.</div>
+          <canvas id="chart" width="680" height="280" hidden role="img" aria-label="Chart of selected series; readings also shown in table"></canvas>
+          <div id="seriesStats" class="small"></div>
+          <p class="small">Open circles are unreviewed; crosses are suspect or invalid. No interpolated alarms, pass/fail criteria or mixed-unit averages.</p>
+        </section>
+      </div>
+      <section id="carbonEstimate" class="panel estimate" hidden>
+        <div class="section-head"><div><h2>Draft emissions estimate</h2><p class="small">Activity × a documented factor. No emission factors are supplied automatically. This is a draft calculation, not a verified inventory.</p></div></div>
+        <form id="estimateForm">
+          <div class="form-grid">
+            <label>Activity type<select id="activityType"><option value="electricity">Electricity (kWh)</option><option value="fuel">Liquid fuel (L)</option><option value="travel">Travel distance (km)</option></select></label>
+            <label>Activity quantity <span id="activityUnit">(kWh)</span><input id="activityAmount" type="number" min="0" step="any" required></label>
+            <label>Factor <span id="factorUnit">(kg CO₂e/kWh)</span><input id="activityFactor" type="number" min="0" step="any" required></label>
+            <label>Reporting period &amp; boundary<input id="factorPeriod" maxlength="500" placeholder="e.g. 2026; specified facility and activity" required></label>
+            <label class="wide">Factor source &amp; version<input id="factorReference" maxlength="500" placeholder="Published source, year, activity and factor identifier" required></label>
+          </div>
+          <div class="buttons"><button type="submit" class="primary">Calculate draft estimate</button><button id="prepareEstimate" type="button" class="secondary" disabled>Prepare reading for review</button></div>
+          <p id="estimateResult" class="estimate-result" role="status" aria-live="polite">Enter your documented activity and factor.</p>
+        </form>
+      </section>
+      <section class="panel" id="register">
+        <div class="section-head"><div><h2>Measurement register</h2><p class="small" id="registerNote">Current workspace. Times are recorded in UTC.</p></div><label class="compact">Filter records<select id="qualityFilter"><option value="all">All sources</option><option value="observations">Real / legacy only</option><option value="demo">Simulated only</option></select></label></div>
+        <div class="table-wrap"><table><thead><tr><th>Observed (UTC)</th><th>Site / device / sample</th><th>Parameter</th><th>Value</th><th>Quality / source</th><th>Method & notes</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p id="tableCount" class="small"></p>
+      </section>
+      <div class="columns archive">
+        <section class="panel">
+          <h2>Import instrument or field records</h2>
+          <p class="small" id="importHelp">Use the CRSS CSV template or CRSS JSON format. Vendor exports require a verified conversion; unknown units are rejected. Import merges all workspaces atomically.</p>
+          <label for="importFile">Choose CSV or JSON file</label>
+          <input type="file" id="importFile" accept=".csv,.json">
+          <label for="importKind">Format</label>
+          <select id="importKind"><option value="normalized">CRSS CSV / JSON archive</option><option value="legacy">Original Oxygen Security JSON (selected workspace)</option></select>
+          <div class="buttons"><button id="import" class="primary" type="button">Validate and import</button><button id="template" class="secondary" type="button">CSV template</button></div>
+        </section>
+        <section class="panel">
+          <h2>Session archive</h2>
+          <p class="small">Export encrypted copies to user-controlled storage. Nothing is uploaded or saved automatically. Browser downloads may go to Downloads; choose or move the file to your drive and verify it opens. Encryption cannot secure a compromised device.</p>
+          <label>Archive passphrase (12+ characters)<input type="password" id="pass" autocomplete="new-password" minlength="12" maxlength="256"></label>
+          <div class="buttons"><button id="save" class="primary" type="button">Export encrypted</button><button id="open" class="secondary" type="button">Open encrypted</button><input type="file" id="encryptedFile" accept=".json" hidden></div>
+          <div class="buttons"><button id="plain" class="secondary" type="button">Export unencrypted JSON</button><button id="clear" class="danger" type="button">Clear session</button></div>
+        </section>
+      </div>
+      <section class="panel" id="guidance" hidden>
+        <h2 id="guidanceTitle">Role-specific resources &amp; guidance</h2>
+        <ul id="guidanceList" class="guidance-list"></ul>
+        <div id="guidanceLinks" class="guidance-links"></div>
+      </section>
+      <div id="status" role="status" aria-live="polite"></div>
+      <p class="footer">For research and planning. Calibrated instruments, documented methods, site-specific interpretation and qualified review are still required.</p>
+    </main>
+  </div>
+  <noscript><p>JavaScript is required for local monitoring and recording. No data has been collected.</p></noscript>
+  <script type="module" src="../monitor/app.mjs"></script>
+</body>
+</html>

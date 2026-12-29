@@ -1,8 +1,20 @@
 import {MODULES,PARAMETERS,normalize,mergeRecords,archive,readArchive,parseCsv,csvTemplate,legacyRecords,getSeries,demoRecords,encryptArchive,decryptArchive} from './core.mjs';
+import {ROLE_APPS,allowedModules,initialMode,assertAppRecords,selectWorkflow,workflowParameters,emissionEstimate} from './roles.mjs';
 const $=id=>document.getElementById(id);
 const form=$('reading');
-let mode=new URL(location.href).searchParams.get('module')||document.body.dataset.start||'water';
-if(!Object.hasOwn(MODULES,mode))mode='water';
+const scope=document.body.dataset.scope||'all',allowed=allowedModules(scope),dedicated=scope!=='all';
+const query=new URL(location.href).searchParams;
+let mode=initialMode(scope,query.get('module'),document.body.dataset.start||'water');
+let activeWorkflow=null,estimate=null;
+const archivePrefix=scope==='all'?'CRSS':'CRSS_'+scope;
+if(dedicated){
+  $('roleNav').hidden=false;$('roleContext').hidden=false;$('guidance').hidden=false;
+  $('nav').hidden=allowed.length===1;
+  $('sideLabel').textContent=scope==='oxygen'?'Oxygen Security workspaces':ROLE_APPS[scope].title;
+  $('eyebrow').textContent='ROLE-SPECIFIC WORKSPACE';
+  $('importHelp').textContent='Import CRSS CSV / JSON for this app only. Vendor exports require verified conversion. Archives containing records outside this app are rejected without changes.';
+}
+
 let records=[],dirty=false,activeSeries='',busy=false;
 const fmt=new Intl.NumberFormat('en-NZ',{maximumSignificantDigits:8});
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;}
@@ -14,22 +26,58 @@ function download(name,body,type='application/json'){
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 function localTime(){const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,19);}
 function updateUnit(){const spec=PARAMETERS[$('parameter').value];$('unit').textContent=spec?'('+spec.unit+')':'';}
-function setMode(m){
-  mode=m;activeSeries='';$('heading').textContent=MODULES[mode].title;$('description').textContent=MODULES[mode].description;
-  document.title=MODULES[mode].title+' | CRSS';
+function updateOptions(workflow){
+  const keys=workflowParameters(mode,workflow),previous=$('parameter').value;
+  $('parameter').replaceChildren(...keys.map(k=>{const o=node('option',PARAMETERS[k].label);o.value=k;return o;}));
+  if(keys.includes(previous))$('parameter').value=previous;
+  updateUnit();
+}
+function applyWorkflow(id,scroll=false){
+  if(!dedicated)return;
+  activeWorkflow=selectWorkflow(mode,id);
+  $('workflowTitle').textContent=activeWorkflow.title;
+  $('workflowDescription').textContent=activeWorkflow.description;
+  $('recordTitle').textContent=activeWorkflow.id==='estimate'?'Record draft emissions evidence':'Record a measurement';
+  for(const b of $('workflows').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.workflow===activeWorkflow.id?'page':'false');
+  updateOptions(activeWorkflow);
+  if(scroll)$(activeWorkflow.target==='estimate'?'carbonEstimate':activeWorkflow.target).scrollIntoView({block:'start',behavior:'auto'});
+}
+function roleUI(){
+  const role=ROLE_APPS[mode];
+  if(!dedicated)return;
+  $('roleNames').textContent='Example job roles: '+role.roles;
+  $('scopeTag').textContent=scope==='oxygen'?'Oxygen Security app':'Dedicated '+role.title+' app';
+  $('siteLabel').textContent=role.site;$('deviceLabel').textContent=role.device;
+  $('sampleLabel').textContent=role.sample;$('methodLabel').textContent=role.method;
+  form.elements.site.placeholder=role.site;
+  form.elements.device.placeholder=role.device;
+  form.elements.method.placeholder=role.hint;form.elements.notes.placeholder=role.context;
+  $('guidanceTitle').textContent=role.title+' — resources & guidance';
+  $('guidanceList').replaceChildren(...role.guidance.map(t=>node('li',t)));
+  $('guidanceLinks').replaceChildren(...(role.resources||[]).map(r=>{const a=node('a',r.title+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';return a;}));
+  // No unrelated workspaces appear in a dedicated single-role app.
+  $('workflows').replaceChildren(...role.workflows.map(w=>{const b=node('button',w.title);b.type='button';b.dataset.workflow=w.id;b.addEventListener('click',()=>applyWorkflow(w.id,true));return b;}));
+}
+function setMode(m,work=null){
+  if(!allowed.includes(m))throw Error('Workspace outside this app');
+  mode=m;activeSeries='';activeWorkflow=null;
+  const title=dedicated?ROLE_APPS[mode].title:MODULES[mode].title;
+  $('heading').textContent=title;$('description').textContent=MODULES[mode].description;
+  document.title=title+' | CRSS';
   for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.mode===mode?'page':'false');
-  $('parameter').replaceChildren(...MODULES[mode].params.map(k=>{const o=node('option',PARAMETERS[k].label);o.value=k;return o;}));
+  $('carbonEstimate').hidden=mode!=='carbon';
   if(!['freshwater','ocean','air','lab'].includes(mode))$('importKind').value='normalized';
   $('importKind').querySelector('[value=legacy]').disabled=!['freshwater','ocean','air','lab'].includes(mode);
-  updateUnit();render();
+  if(dedicated){roleUI();applyWorkflow(work);}else updateOptions(null);
+  render();
 }
-for(const [id,conf] of Object.entries(MODULES)){
-  const b=node('button',conf.title);b.type='button';b.dataset.mode=id;b.addEventListener('click',()=>{setMode(id);tell('Workspace changed. All session readings are retained.');});$('nav').append(b);
+for(const id of allowed){
+  const conf=MODULES[id],b=node('button',conf.title);b.type='button';b.dataset.mode=id;b.addEventListener('click',()=>{setMode(id);tell('Workspace changed. All session readings are retained.');});$('nav').append(b);
 }
 form.elements.observedAt.value=localTime();
 $('parameter').addEventListener('change',updateUnit);
 function commit(incoming,message='Imported'){
-  const result=mergeRecords(records,incoming);records=result.records;if(result.added)dirty=true;render();tell(message+': '+result.added+' added, '+result.duplicates+' duplicate(s) skipped.');
+  const result=mergeRecords(records,assertAppRecords(scope,incoming));records=result.records;if(result.added)dirty=true;render();tell(message+': '+result.added+' added, '+result.duplicates+' duplicate(s) skipped.');
 }
 form.addEventListener('submit',e=>{
   e.preventDefault();
@@ -91,7 +139,7 @@ function render(){
 $('series').addEventListener('change',()=>{activeSeries=$('series').value;draw(getSeries(records,mode).get(activeSeries)||[]);});
 $('qualityFilter').addEventListener('change',render);
 $('demo').addEventListener('click',()=>{try{commit(demoRecords().filter(r=>r.module===mode),'Simulated data loaded (not measured)');}catch(e){tell(e.message,true);}});
-$('template').addEventListener('click',()=>download('CRSS_readings_template.csv',csvTemplate(),'text/csv'));
+$('template').addEventListener('click',()=>download(archivePrefix+'_readings_template.csv',csvTemplate(),'text/csv'));
 function locked(on){busy=on;for(const id of ['import','save','open','plain','clear'])$(id).disabled=on;}
 async function readFile(file){if(!file)throw Error('Choose a file first');if(file.size>15000000)throw Error('File too large');return file.text();}
 $('import').addEventListener('click',async()=>{
@@ -109,7 +157,7 @@ $('import').addEventListener('click',async()=>{
 $('save').addEventListener('click',async()=>{
   if(busy)return;locked(true);
   try{if(!records.length)throw Error('No readings to export');const snapshot=records,pass=$('pass').value;
-    const encrypted=await encryptArchive(snapshot,pass);download('CRSS_encrypted_'+stamp()+'.json',JSON.stringify(encrypted));$('pass').value='';
+    const encrypted=await encryptArchive(snapshot,pass);download(archivePrefix+'_encrypted_'+stamp()+'.json',JSON.stringify(encrypted));$('pass').value='';
     if(records===snapshot)dirty=false;render();tell('Encrypted download requested. Confirm the file is on your intended drive and reopen it to verify.');}
   catch(e){tell(e.message,true);}finally{locked(false);}
 });
@@ -122,8 +170,35 @@ $('encryptedFile').addEventListener('change',async()=>{
 $('plain').addEventListener('click',()=>{
   if(!records.length){tell('No readings to export',true);return;}
   if(!confirm('This file is unencrypted. Export only on a trusted device, to approved storage. Continue?'))return;
-  download('CRSS_readings_'+stamp()+'.json',JSON.stringify(archive(records),null,2));dirty=false;render();tell('Unencrypted download requested. Verify its destination.');
+  download(archivePrefix+'_readings_'+stamp()+'.json',JSON.stringify(archive(records),null,2));dirty=false;render();tell('Unencrypted download requested. Verify its destination.');
 });
-$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all workspaces in this session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
+$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all readings in this app session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-setMode(mode);
+function estimateUnits(){
+  const unit=PARAMETERS[$('activityType').value].unit;
+  $('activityUnit').textContent='('+unit+')';$('factorUnit').textContent='(kg CO₂e/'+unit+')';
+}
+$('estimateForm').addEventListener('input',()=>{estimate=null;$('prepareEstimate').disabled=true;$('estimateResult').textContent='Enter or recalculate the documented activity and factor.';estimateUnits();});
+$('estimateForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  try{
+    if(mode!=='carbon'||!$('estimateForm').reportValidity())return;
+    estimate=emissionEstimate($('activityType').value,$('activityAmount').value,$('activityFactor').value,$('factorReference').value,$('factorPeriod').value);
+    $('estimateResult').textContent='Draft estimate: '+fmt.format(estimate.value)+' '+estimate.unit+' — not verified.';
+    $('prepareEstimate').disabled=false;
+  }catch(e){estimate=null;$('prepareEstimate').disabled=true;$('estimateResult').textContent=e.message;}
+});
+$('prepareEstimate').addEventListener('click',()=>{
+  if(!estimate||mode!=='carbon')return;
+  if(form.elements.value.value||form.elements.method.value||form.elements.notes.value){
+    if(!confirm('Replace the draft value, method and notes in the measurement form with this calculated estimate? Existing saved readings will not change.'))return;
+  }
+  if(dedicated)applyWorkflow('estimate');
+  $('parameter').value='emissions';updateUnit();
+  form.elements.value.value=String(estimate.value);form.elements.method.value=estimate.method;
+  form.elements.notes.value=estimate.notes;form.elements.source.value='manual';form.elements.quality.value='unreviewed';
+  form.elements.sample.value='';form.elements.calibrationDate.value='';
+  $('record').scrollIntoView({block:'start'});tell('Draft estimate prepared. Complete the organisation, source ID and observation date, then add the reading. No record has been saved yet.');
+});
+estimateUnits();
+setMode(mode,query.get('work'));
