@@ -27,3 +27,32 @@ See monitor/equipment.html for professional reference candidates and manufacture
 ```sh
 node --test tests/monitor.test.mjs
 ```
+
+## Role-specific applications (v1.1)
+The original service pages remain the job-role entry points. Seven named
+services now have their own `workspace.html` page. The Oxygen Security
+landing page has a dedicated four-workspace app (`oxygen-monitor.html`)
+and the four original individual URLs remain individual role apps. In total,
+the eleven measurement workspaces plus the grouped Oxygen Security app are
+twelve separately addressable tools. The combined monitoring hub remains
+available separately for research/coordination and accepts mixed archives.
+
+Every individual app has a fixed module scope, role-specific field wording,
+purpose-specific measurement groups, a review register and tailored guidance.
+The oxygen group has access only to freshwater, ocean, air and laboratory
+records. Files containing out-of-scope records are rejected atomically; use
+the combined hub when intentionally working with multiple modules. Exported
+files use the app scope in the filename. Existing CRSS archives and
+legacy import format remain compatible. This is client-side context
+separation, **not authentication, account-based authorisation, or a privacy
+boundary**. It does not restrict who can browse public code or URLs.
+No sensitive data belongs in GitHub.
+
+Carbon Audits includes an explicit draft estimator: the operator enters the
+activity quantity, emission factor for that exact unit, source/version and
+reporting period/boundary. The calculation prepares an unreviewed reading;
+saving requires explicit operator action. There are no hardcoded factors,
+automatically assigned emissions scopes, aggregation or compliance claims.
+The original data/register workflow is still available.
+
+Run both test files with `node --test tests/*.test.mjs`.
