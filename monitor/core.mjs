@@ -149,7 +149,7 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const aad=enc.encode('CRSS-monitoring-encrypted-v1');
 async function keyFor(pass,salt){
   if(typeof pass!=='string'||pass.length<12||pass.length>256)throw Error('Use a passphrase of at least 12 characters (maximum 256)');
-  if(!globalThis.crypto?.subtle)throw Error('Encryption requires HTTPS or localhost in a supported browser');
+  if(!globalThis.crypto?.subtle)throw Error('Encryption requires Web Crypto in a supported secure browser context (HTTPS, localhost or supported local files)');
   const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITERATIONS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }

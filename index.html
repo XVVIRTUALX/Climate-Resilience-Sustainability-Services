@@ -1,167 +1,233 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
 <meta charset="UTF-8">
-<title>Climate Resilience Sustainability Services</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#214b24">
+<title>Climate Resilience Sustainability Services | PūtaiaoTech</title>
 <style>
-body{
-    margin:0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: linear-gradient(180deg,#2f6f1e 0%, #1e3d1e 50%, #0f1f0f 100%);
-    color:#d9e1e8;
+:root {
+  color-scheme: dark;
+  --forest: #245c32;
+  --forest-dark: #0d291a;
+  --earth: #4b2e1f;
+  --earth-edge: #876548;
+  --paper: #f6f7ed;
+  --muted: #d8e8d7;
+  --leaf: #b6df91;
+  --ink: #102714;
 }
-
-.container{
-    max-width:1100px;
-    margin:auto;
-    padding:40px 20px;
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(ellipse at 50% 0%, #39854b 0%, #1b4b2c 42%, var(--forest-dark) 100%);
+  color: var(--paper);
+  line-height: 1.6;
 }
-
-.title{
-    text-align:center;
-    font-size:34px;
-   color:#f2f6ef;
-    margin-bottom:20px;
+a { color: inherit; }
+.container { max-width: 1160px; margin: auto; padding: 26px 22px 28px; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(112px, 168px) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 46px);
+  margin-bottom: 30px;
+  border: 1px solid #68916c;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #dceac6 0%, #c6dfa9 58%, #a8cf96 100%);
+  color: #193c25;
+  box-shadow: 0 18px 45px rgba(5,25,13,.32);
 }
-
-.intro{
-    text-align:center;
-    max-width:800px;
-    margin:0 auto 40px auto;
-    color:#e6f2e6;
-    line-height:1.6;
-    font-size:16px;
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 85% 5%, rgba(172,218,128,.21), transparent 58%),
+    repeating-radial-gradient(ellipse at 105% 15%, transparent 0 28px, rgba(33,81,41,.09) 29px 30px, transparent 31px 54px);
+  pointer-events: none;
 }
-
-.grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:20px;
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg,#9dc97a,#6bad72,#b9cb85);
+  pointer-events: none;
 }
-.box{
-    background: #4b2e1f;   /* rich chocolate brown */
-    border: 1px solid #3a2418;
-    border-radius: 12px;
-    padding: 18px;
-    font-size: 0.95em;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.5);
-    transition: transform 0.2s ease;
+.brand-panel { min-width: 0; align-self: start; }
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px solid #e9dcc1;
+  box-shadow: 0 10px 22px rgba(8,26,16,.28);
 }
-
-.box:hover{
-    transform: translateY(-3px);
+.hero-content { min-width: 0; }
+.brand {
+  font-size: .85rem;
+  font-weight: bold;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #315b37;
+  margin-bottom: 10px;
 }
-
-.box h2{
-    margin-top:0;
-    color:#d9e1e8;
+h1 {
+  font-size: clamp(1.9rem, 4.1vw, 3rem);
+  font-weight: 750;
+  margin: 0 0 12px;
+  line-height: 1.12;
+  max-width: 770px;
+  letter-spacing: -.035em;
 }
-
-.btn{
-    display:inline-block;
-    margin-top:12px;
-    background: linear-gradient(180deg,#5edb63,#2e9e36);
-    color:white;
-    padding:10px 20px;
-    border-radius:6px;
-    text-decoration:none;
-    font-weight:bold;
+.hero-content p { max-width: 670px; margin: 0 0 22px; color: #2e4e35; }
+.hero .notice {
+  grid-column: 1 / -1;
+  border-top: 1px solid rgba(44,87,50,.25);
+  padding-top: 15px;
+  font-size: .88rem;
+  margin: 0;
+  color: #2b492f;
 }
-
-.btn:hover{
-    background: linear-gradient(180deg,#6fff73,#35b63f);
+.section-title { margin: 0 0 16px; font-size: 1.45rem; letter-spacing: -.015em; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.box {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start;
+  overflow: hidden;
+  background: linear-gradient(132deg, #e0edce, #c6dead);
+  color: #1e3d25;
+  border: 1px solid var(--earth-edge);
+  border-left: 5px solid #896c48;
+  border-radius: 14px;
+  padding: 21px 20px;
+  box-shadow: 0 6px 18px rgba(8,26,16,.21);
 }
-
-@media(max-width:800px){
-    .grid{
-        grid-template-columns:1fr;
-    }
+.box h3 { margin: 0 0 7px; font-size: 1.2rem; line-height: 1.35; }
+.box p { margin: 0 0 17px; color: #36513a; }
+.box .btn { margin-top: auto; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; max-width: 100%; padding: 11px 18px; border-radius: 9px;
+  background: linear-gradient(180deg, #285d38, #1c472e); color: #fff;
+  text-decoration: none; text-align: center; font-weight: bold; line-height: 1.35;
+  border: 1px solid transparent;
+}
+.btn:hover { background: #173d27; border-color: #789965; }
+.hero-access { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0 12px; font-weight: bold; color: #2b492f; }
+.hero-content .btn { box-shadow: 0 5px 16px rgba(7,28,17,.26); }
+a:focus-visible { outline: 3px solid #b47c31; outline-offset: 4px; }
+.future { padding-top: 34px; }
+.future-intro { color: var(--muted); margin: -4px 0 16px; }
+.future-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.future-item { padding: 16px 18px; border: 1px solid #658c63; border-radius: 12px; background: #ecddc3; color: #3b3321; }
+.future-item h3 { margin: 0 0 5px; font-size: 1.05rem; }
+.status { color: #704d23; font-size: .875rem; font-weight: bold; }
+footer { margin-top: 30px; border-top: 1px solid #64825b; padding-top: 18px; color: var(--muted); font-size: .87rem; }
+footer p { margin: 5px 0; }
+@media (max-width: 680px) {
+  .container { padding: 15px 13px 24px; }
+  .hero { grid-template-columns: 1fr; row-gap: 18px; text-align: center; padding: 26px 18px 22px; border-radius: 18px; margin-bottom: 25px; }
+  .brand-panel { width: min(132px, 42vw); margin: 0 auto; }
+  .hero-content p { margin-left: auto; margin-right: auto; }
+  .hero-content .btn { width: 100%; }
+  .hero-access { margin: 5px 0 0; }
+  .grid, .future-grid { grid-template-columns: 1fr; gap: 12px; }
+  .box { padding: 17px; }
+  .box .btn { width: 100%; }
 }
 </style>
 </head>
 <body>
-
-<div class="container">
-
-    <div class="title">
-        Climate Resilience Sustainability Services
+<main class="container">
+  <header class="hero">
+    <div class="brand-panel">
+      <img class="brand-logo" src="assets/ptech-logo.webp" alt="PTECH logo" width="1024" height="1024">
     </div>
-
-    <div class="intro">
-        Workforce and project services supporting environmental resilience,
-        emissions reduction, and sustainable development across Aotearoa.
+    <div class="hero-content">
+      <div class="brand">PūtaiaoTech · CRSS</div>
+      <h1>Climate Resilience Sustainability Services</h1>
+      <p>Workforce, project and environmental monitoring services supporting resilience, emissions reduction and sustainable development across Aotearoa New Zealand.</p>
+      <a href="access.html" class="btn">Terms &amp; Conditions · Customer access</a>
+      <a class="hero-access" href="access.html?mode=management">Director / Team Manager review</a>
     </div>
+    <p class="notice"><a href="terms.html">Read the website Terms &amp; Conditions</a>. The monitoring tools are field-research prototypes for observations and planning. No live instruments are connected; validated methods, trusted devices and appropriate qualified review are required.</p>
+  </header>
 
-    <p style="text-align:center;margin:0 0 30px"><a href="monitor/index.html" class="btn">Open combined environmental monitoring hub</a></p>
-
+  <section aria-labelledby="services-title">
+    <h2 class="section-title" id="services-title">Explore all eight industries</h2>
+    <p class="future-intro">Explore the industries we cater for. Review the Terms &amp; Conditions, then sign in and select your licensed industry.</p>
     <div class="grid">
-
-        <div class="box">
-            <h2>Aquaculture</h2>
-            <p>Support for sustainable marine farming and water-based projects.</p>
-            <a href="./aquaculture/" class="btn">
-                Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Carbon Audits</h2>
-            <p>Measure, report and reduce organisational emissions.</p>
-            <a href="./carbon-audits/" class="btn">
-                 Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Climate Resilience</h2>
-            <p>Adaptation planning and environmental risk workforce.</p>
-            <a href="./climate-resilience/" class="btn">
-                 Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Renewable Energy</h2>
-            <p>Solar, wind and clean energy workforce solutions.</p>
-            <a href="./renewable-energy/" class="btn">
-                 Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Urban Farming</h2>
-            <p>Community food systems and regenerative growing.</p>
-            <a href="./urban-farming/" class="btn">
-                 Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Waste Reduction</h2>
-            <p>Recycling, reuse and circular economy workforce.</p>
-            <a href="./waste-reduction/" class="btn">
-                 Start Now
-            </a>
-        </div>
-
-        <div class="box">
-            <h2>Water Quality</h2>
-            <p>Monitor and improve freshwater and marine ecosystems.</p>
-            <a href="./water-quality/" class="btn">
-                 Start Now
-            </a>
-        </div>
-<div class="box">
-  <h2>Oxygen Security</h2>
-  <p>Record dissolved oxygen in water, gas-phase oxygen in air, and separately identified laboratory measurements.</p>
-  <a href="oxygen-security.html" class="btn">Open Oxygen Security</a>
-</div>
+      <article class="box">
+        <h3>Aquaculture</h3>
+        <p>Support for sustainable marine farming and water-based projects.</p>
+        <a href="access.html?industry=aquaculture" class="btn">Review Aquaculture</a>
+      </article>
+      <article class="box">
+        <h3>Carbon Audits</h3>
+        <p>Record activity data and prepare documented draft emissions estimates.</p>
+        <a href="access.html?industry=carbon-audits" class="btn">Review Carbon Audits</a>
+      </article>
+      <article class="box">
+        <h3>Climate Resilience</h3>
+        <p>Adaptation planning and environmental risk workforce services.</p>
+        <a href="access.html?industry=climate-resilience" class="btn">Review Climate Resilience</a>
+      </article>
+      <article class="box">
+        <h3>Renewable Energy</h3>
+        <p>Solar, wind and clean energy workforce solutions.</p>
+        <a href="access.html?industry=renewable-energy" class="btn">Review Renewable Energy</a>
+      </article>
+      <article class="box">
+        <h3>Urban Farming</h3>
+        <p>Community food systems and regenerative growing.</p>
+        <a href="access.html?industry=urban-farming" class="btn">Review Urban Farming</a>
+      </article>
+      <article class="box">
+        <h3>Waste Reduction</h3>
+        <p>Recycling, reuse and circular economy workforce services.</p>
+        <a href="access.html?industry=waste-reduction" class="btn">Review Waste Reduction</a>
+      </article>
+      <article class="box">
+        <h3>Water Quality</h3>
+        <p>Record observations for freshwater and marine ecosystem monitoring.</p>
+        <a href="access.html?industry=water-quality" class="btn">Review Water Quality</a>
+      </article>
+      <article class="box">
+        <h3>Oxygen Security</h3>
+        <p>Record dissolved oxygen in water, gas-phase oxygen in air and separately identified laboratory measurements.</p>
+        <a href="access.html?industry=oxygen-security" class="btn">Review Oxygen Security</a>
+      </article>
     </div>
+  </section>
 
-</div>
+  <section class="future" aria-labelledby="future-title">
+    <h2 class="section-title" id="future-title">Further development</h2>
+    <p class="future-intro">Planned extensions are not available for use yet.</p>
+    <div class="future-grid">
+      <article class="future-item"><h3>Water quality and environmental baselines</h3><span class="status">In development — not available</span></article>
+      <article class="future-item"><h3>Bioindicator monitoring</h3><span class="status">In development — not available</span></article>
+      <article class="future-item"><h3>Radiological baseline monitoring</h3><span class="status">In development — not available</span></article>
+      <article class="future-item"><h3>Enhanced aquaculture monitoring</h3><span class="status">In development — not available</span></article>
+      <article class="future-item"><h3>Climate risk monitoring</h3><span class="status">In development — not available</span></article>
+      <article class="future-item"><h3>Measurement verification</h3><span class="status">In development — not available</span></article>
+    </div>
+  </section>
 
+  <footer>
+    <p class="product-credit"><strong>© 2027 PūtaiaoTech. Management on behalf of PūtaiaoTech: VOCC (Virtual Online Contact Centre).<br>AI Assist: AI-assisted development and documentation, with human-led oversight.</strong></p>
+    <p>Commercial access and payments are in development. No payments are collected on this page.</p>
+    <p><a href="terms.html">Terms &amp; conditions (draft)</a></p>
+    <p>Monitoring tools are not a substitute for validated laboratory analysis, qualified advice or regulatory assessments.</p>
+  </footer>
+</main>
 </body>
 </html>
-
- 

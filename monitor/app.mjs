@@ -3,10 +3,19 @@ import {ROLE_APPS,allowedModules,initialMode,assertAppRecords,selectWorkflow,wor
 const $=id=>document.getElementById(id);
 const form=$('reading');
 const scope=document.body.dataset.scope||'all',allowed=allowedModules(scope),dedicated=scope!=='all';
-const query=new URL(location.href).searchParams;
+const address=new URL(location.href),query=address.searchParams;
+const reviewParams=new URLSearchParams(address.hash.slice(1));
+const reviewLabel=key=>{const value=reviewParams.get(key)?.trim()||'';return dedicated&&value.length<=80&&!/[\u0000-\u001f\u007f]/.test(value)?value:'';};
+const practiceLabel=reviewLabel('review-project');
+const practiceJob=reviewLabel('review-job');
+const practiceOperator=new Map([['technician-01','Technician 01'],['technician-02','Technician 02'],['supervisor-01','Supervisor 01']]).get(reviewParams.get('review-operator'))||'';
+
 let mode=initialMode(scope,query.get('module'),document.body.dataset.start||'water');
 let activeWorkflow=null,estimate=null;
-const archivePrefix=scope==='all'?'CRSS':'CRSS_'+scope;
+const practicePlan=['monthly','annual'].includes(reviewParams.get('review-plan'))?reviewParams.get('review-plan'):'';
+const industryKey={aquaculture:'aquaculture',carbon:'carbon-audits',climate:'climate-resilience',energy:'renewable-energy',farming:'urban-farming',waste:'waste-reduction',water:'water-quality',oxygen:'oxygen-security'}[scope];
+const safeSlug=value=>value.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,36)||'practice';
+const archivePrefix=(scope==='all'?'CRSS':'CRSS_'+scope)+(practiceLabel?'_project_'+safeSlug(practiceLabel):'')+(practiceJob?'_job_'+safeSlug(practiceJob):'')+(practiceOperator?'_'+safeSlug(practiceOperator):'');
 if(dedicated){
   $('roleNav').hidden=false;$('roleContext').hidden=false;$('guidance').hidden=false;
   $('nav').hidden=allowed.length===1;
@@ -15,7 +24,9 @@ if(dedicated){
   $('importHelp').textContent='Import CRSS CSV / JSON for this app only. Vendor exports require verified conversion. Archives containing records outside this app are rejected without changes.';
 }
 
-let records=[],dirty=false,activeSeries='',busy=false;
+let records=[],dirty=false,activeSeries='',busy=false,pendingEncrypted=null;
+if(location.protocol==='file:')document.querySelector('.aside-note').textContent='PūtaiaoTech · USB / local edition • No automatic storage';
+if(!globalThis.crypto?.subtle)document.querySelector('.notice').append(' Encrypted archives are unavailable in this browser context. Use a supported trusted browser; do not enter sensitive data.');
 const fmt=new Intl.NumberFormat('en-NZ',{maximumSignificantDigits:8});
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;}
 function tell(message,error=false){const el=$('status');el.textContent=message;el.className=error?'status-text status-error':'status-text';}
@@ -54,7 +65,7 @@ function roleUI(){
   form.elements.method.placeholder=role.hint;form.elements.notes.placeholder=role.context;
   $('guidanceTitle').textContent=role.title+' — resources & guidance';
   $('guidanceList').replaceChildren(...role.guidance.map(t=>node('li',t)));
-  $('guidanceLinks').replaceChildren(...(role.resources||[]).map(r=>{const a=node('a',r.title+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';return a;}));
+  $('guidanceLinks').replaceChildren(...(role.resources||[]).map(r=>{const a=node('a',r.title+' (online) ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';return a;}));
   // No unrelated workspaces appear in a dedicated single-role app.
   $('workflows').replaceChildren(...role.workflows.map(w=>{const b=node('button',w.title);b.type='button';b.dataset.workflow=w.id;b.addEventListener('click',()=>applyWorkflow(w.id,true));return b;}));
 }
@@ -62,7 +73,7 @@ function setMode(m,work=null){
   if(!allowed.includes(m))throw Error('Workspace outside this app');
   mode=m;activeSeries='';activeWorkflow=null;
   const title=dedicated?ROLE_APPS[mode].title:MODULES[mode].title;
-  $('heading').textContent=title;$('description').textContent=MODULES[mode].description;
+  $('heading').textContent=title;$('description').textContent=MODULES[mode].description+(practiceLabel?' · Practice project: '+practiceLabel+(practicePlan?' · '+(practicePlan==='monthly'?'Monthly review':'Annual review'):''):'')+(practiceJob?' · Job: '+practiceJob:'')+(practiceOperator?' · Roster review: '+practiceOperator:'');
   document.title=title+' | CRSS';
   for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.mode===mode?'page':'false');
   $('carbonEstimate').hidden=mode!=='carbon';
@@ -157,22 +168,29 @@ $('import').addEventListener('click',async()=>{
 $('save').addEventListener('click',async()=>{
   if(busy)return;locked(true);
   try{if(!records.length)throw Error('No readings to export');const snapshot=records,pass=$('pass').value;
-    const encrypted=await encryptArchive(snapshot,pass);download(archivePrefix+'_encrypted_'+stamp()+'.json',JSON.stringify(encrypted));$('pass').value='';
-    if(records===snapshot)dirty=false;render();tell('Encrypted download requested. Confirm the file is on your intended drive and reopen it to verify.');}
+    const encrypted=await encryptArchive(snapshot,pass),text=JSON.stringify(encrypted);
+    if(encrypted.payload.length>14000000||text.length>15000000)throw Error('Archive exceeds restore limit; use smaller sessions. No file was exported.');
+    download(archivePrefix+'_encrypted_'+stamp()+'.json',text);pendingEncrypted={snapshot,text};$('pass').value='';
+    render();tell('Encrypted download requested. Save to your approved drive, then enter the passphrase and use Open encrypted to verify the saved copy. Unsaved-change protection remains active until verification.');}
   catch(e){tell(e.message,true);}finally{locked(false);}
 });
 $('open').addEventListener('click',()=>$('encryptedFile').click());
 $('encryptedFile').addEventListener('change',async()=>{
   if(busy)return;locked(true);
-  try{const content=await readFile($('encryptedFile').files[0]),incoming=await decryptArchive(JSON.parse(content),$('pass').value);commit(incoming,'Encrypted archive opened');$('pass').value='';}
+  try{const content=await readFile($('encryptedFile').files[0]),incoming=await decryptArchive(JSON.parse(content),$('pass').value);
+    const verified=!!pendingEncrypted&&records===pendingEncrypted.snapshot&&content===pendingEncrypted.text;
+    commit(incoming,'Encrypted archive opened');$('pass').value='';
+    if(verified){dirty=false;pendingEncrypted=null;render();tell('Saved encrypted archive verified. All current readings are present.');}
+  }
   catch(e){tell(e.message,true);}finally{$('encryptedFile').value='';locked(false);}
 });
 $('plain').addEventListener('click',()=>{
   if(!records.length){tell('No readings to export',true);return;}
   if(!confirm('This file is unencrypted. Export only on a trusted device, to approved storage. Continue?'))return;
-  download(archivePrefix+'_readings_'+stamp()+'.json',JSON.stringify(archive(records),null,2));dirty=false;render();tell('Unencrypted download requested. Verify its destination.');
+  const text=JSON.stringify(archive(records),null,2);if(new Blob([text]).size>15000000){tell('Archive exceeds restore limit; use smaller sessions.',true);return;}
+  download(archivePrefix+'_readings_'+stamp()+'.json',text);render();tell('Unencrypted download requested. Verify its destination; use an encrypted verified copy to clear the unsaved-change warning.');
 });
-$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all readings in this app session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
+$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all readings in this app session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;pendingEncrypted=null;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 function estimateUnits(){
   const unit=PARAMETERS[$('activityType').value].unit;
@@ -202,3 +220,24 @@ $('prepareEstimate').addEventListener('click',()=>{
 });
 estimateUnits();
 setMode(mode,query.get('work'));
+// Each transition opens a new local session, never relabels existing readings.
+if(practiceLabel&&practicePlan&&industryKey){
+  const projectActions=node('div');projectActions.className='project-actions';
+  const explanation=node('p','Save and verify the current job archive before switching. Every new review session starts empty. Existing saved files remain unchanged; no new payment or licence is activated.');
+  function addTransition(label,transition){
+    const button=node('button',label);button.type='button';button.className='secondary';projectActions.append(button);
+    button.addEventListener('click',()=>{
+      if(busy){tell('Wait for the current archive operation to finish.',true);return;}
+      if(dirty){tell('Save and verify the encrypted archive for this job before switching.',true);return;}
+      if(!confirm('Open another practice assignment? Any unsubmitted form entries will be lost. Saved archives remain unchanged.'))return;
+      const destination=new URL(scope==='oxygen'?'access.html':'../access.html',address);
+      destination.searchParams.set('mode',transition);destination.searchParams.set('industry',industryKey);destination.searchParams.set('plan',practicePlan);
+      if(transition!=='next-project')destination.hash='review-project='+encodeURIComponent(practiceLabel)+(transition==='handover'?'&review-job='+encodeURIComponent(practiceJob):'');
+      location.assign(destination.href);
+    });
+  }
+  addTransition('Switch or start another job','next-job');
+  addTransition('Start another project','next-project');
+  if(practiceJob)addTransition('Change rostered operator','handover');
+  projectActions.append(explanation);$('roleContext').append(projectActions);
+}

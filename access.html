@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#214b24">
+<title>Sign-in &amp; project access | CRSS</title>
+<link rel="stylesheet" href="monitor/monitor.css">
+</head>
+<body class="entry-page">
+<main class="entry-wrap">
+<header class="entry-header"><a href="index.html"><img src="assets/ptech-logo.webp" alt="PTECH logo" width="88" height="88"></a><div><p class="eyebrow">PŪTAIAOTECH · CRSS</p><h1 id="entryTitle">Customer access</h1><p id="entryIntro">Read the terms, sign in, then choose your industry and work assignment.</p></div><a class="entry-back" href="index.html">All industries</a></header>
+<div class="entry-layout">
+<section class="entry-panel">
+<p class="notice"><strong>Review only — no real account or licence.</strong> Use fictional project and job names and simulated data. Secure sign-in and commercial access are in development.</p>
+<ol class="access-steps" aria-label="Access steps"><li id="step1" aria-current="step">Terms &amp; Conditions</li><li id="step2">Sign-in</li><li id="step3">Industry &amp; assignment</li></ol>
+<form id="accessForm">
+<section id="termsStep" class="terms-step">
+<h2>Terms &amp; Conditions</h2>
+<p>Open the proposed website and access terms first. They apply to use of the CRSS site and workspaces. They open in a new tab.</p>
+<a class="entry-button entry-secondary" id="termsLink" href="terms.html" target="_blank" rel="noopener noreferrer">Read Terms &amp; Conditions ↗</a>
+<label class="entry-check"><input type="checkbox" id="accept" disabled required> <span>I acknowledge the draft website and access terms and understand this is a simulated review, not a commercial agreement.</span></label>
+<button id="termsNext" class="entry-button" type="button" disabled>Continue to sign-in</button>
+</section>
+<section id="loginStep" hidden>
+<h2>Sign-in preview</h2>
+<p>Each rostered staff member will have their own verified account. One licensed industry may be used by authorised team members without sharing passwords. Use a fictional profile to try the workflow.</p>
+<label id="operatorLabel" for="operator">Practice sign-in profile</label>
+<select id="operator" disabled>
+<option value="">Select a demonstration profile</option>
+<option value="technician-01">Technician 01</option>
+<option value="technician-02">Technician 02</option>
+<option value="supervisor-01">Supervisor 01</option>
+</select>
+<p id="managerProfile" hidden>Director / Team Manager demonstration profile. No real management account or customer access is active.</p>
+<button type="button" id="loginNext" class="entry-button" disabled>Continue as selected demonstration profile</button>
+<p class="small">This is not authentication. Do not enter a real name, email or password.</p>
+</section>
+<section id="assignmentStep" hidden>
+<div class="account-confirm">
+<h2>Confirm your access terms</h2>
+<p id="accountProfile" class="small">Practice sign-in profile</p>
+<label class="entry-check"><input id="accountAccept" type="checkbox" disabled> <span>I acknowledge the draft access conditions for this demonstration profile. This is not an authenticated account or a commercial purchase.</span></label>
+</div>
+<div id="customerFields">
+<h2>Industry &amp; work assignment</h2>
+<label for="industry">Choose your industry</label>
+<select id="industry" disabled>
+<option value="">Select an industry</option>
+<option value="aquaculture">Aquaculture</option>
+<option value="carbon-audits">Carbon Audits</option>
+<option value="climate-resilience">Climate Resilience</option>
+<option value="renewable-energy">Renewable Energy</option>
+<option value="urban-farming">Urban Farming</option>
+<option value="waste-reduction">Waste Reduction</option>
+<option value="water-quality">Water Quality</option>
+<option value="oxygen-security">Oxygen Security</option>
+</select>
+<label for="plan">Choose a payment period</label>
+<select id="plan" disabled>
+<option value="">Select monthly or annual</option>
+<option value="monthly">Monthly — proposed NZ$39 base fee</option>
+<option value="annual">Annual — price to be confirmed</option>
+</select>
+<p id="planDetail" class="small">One selected industry. Final licence limits and pricing require approval.</p>
+<label for="project">Practice project name</label>
+<input id="project" type="text" maxlength="80" disabled autocomplete="off" placeholder="e.g. Sample harbour monitoring">
+<p class="small">Keep the same project name for related work. Create a separate project for a new contract, programme or site when appropriate; do not overwrite earlier records.</p>
+<label for="job">Practice job / visit reference</label>
+<input id="job" type="text" maxlength="80" disabled autocomplete="off" placeholder="e.g. JOB-001 · Water sampling">
+<p class="small">A project can contain multiple jobs or visits in a day. Change the job reference instead of renaming the project. Only use made-up review names and references.</p>
+</div>
+<p id="managementInfo" hidden>This review area lets the Director or Team Manager explore all eight industries and the combined monitoring hub. It does not provide access to customer records.</p>
+<button id="continue" class="entry-button" type="submit" disabled>Open assigned practice workspace</button>
+</section>
+<p id="entryStatus" class="small" role="status" aria-live="polite">Open the terms and acknowledge them to continue.</p>
+<noscript><p class="notice">JavaScript is needed for this local access review.</p></noscript>
+</form>
+</section>
+<aside class="entry-panel entry-payments">
+<h2>Licence &amp; payments</h2>
+<div class="licence-summary"><strong>Monthly industry licence</strong><span class="licence-price">NZ$39 <small>/ month (proposed)</small></span><p>One selected industry. Project and roster allowances are to be agreed before sale.</p></div>
+<div class="licence-summary"><strong>Annual industry licence</strong><span class="licence-price">Price pending</span><p>One selected industry for 12 months, with project, job and team access as agreed.</p></div>
+<p class="small">Proposed model: work across named projects and jobs within the licensed industry. Rostered staff have individual accounts. Final project allowances, authorised user limits, simultaneous access and fees require approval. No automatic payment on a job change.</p>
+<hr>
+<p><strong>Hnry — planned initial payment option</strong></p>
+<p>Invoice-based payments and supported card or bank methods are planned. Scan to Pay may be available for in-person payments. Awaiting provider confirmation.</p>
+<button type="button" class="entry-button" disabled>Live sign-in / payment — not available</button>
+<hr>
+<h3>Future development</h3>
+<p>PayHive and PūtaiaoTechPro payment reconciliation; additional approved payment methods, including future lawful digital NZD if introduced.</p>
+<p class="small">No card details, passwords, payment credentials or real identity information are requested. Project selection and acknowledgement in this prototype do not enforce access control. Do not enter confidential information.</p>
+</aside>
+</div>
+<footer class="entry-footer product-credit">© 2027 PūtaiaoTech. Management on behalf of PūtaiaoTech: VOCC (Virtual Online Contact Centre).<br>AI Assist: AI-assisted development and documentation, with human-led oversight. <a href="terms.html">Draft Terms &amp; Conditions</a>.</footer>
+</main>
+<script src="access.js"></script>
+</body>
+</html>
