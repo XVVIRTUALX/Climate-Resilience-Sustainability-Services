@@ -8,60 +8,134 @@
 <style>
 :root {
   color-scheme: dark;
-  --forest: #214b24;
-  --forest-dark: #0f2113;
+  --forest: #245c32;
+  --forest-dark: #0d291a;
   --earth: #4b2e1f;
-  --earth-edge: #79503a;
-  --paper: #f5f6ef;
-  --muted: #d5e4d3;
-  --leaf: #91d47a;
+  --earth-edge: #876548;
+  --paper: #f6f7ed;
+  --muted: #d8e8d7;
+  --leaf: #b6df91;
   --ink: #102714;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
-  background: linear-gradient(180deg, #2f6f1e 0%, var(--forest) 45%, var(--forest-dark) 100%);
+  background: radial-gradient(ellipse at 50% 0%, #39854b 0%, #1b4b2c 42%, var(--forest-dark) 100%);
   color: var(--paper);
   line-height: 1.6;
 }
 a { color: inherit; }
-.container { max-width: 1100px; margin: auto; padding: 32px 20px 28px; }
-.brand-logo { display: block; width: clamp(96px, 14vw, 132px); height: auto; margin: 0 auto 12px; border-radius: 12px; border: 1px solid #e9dcc1; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
-.brand { font-size: 0.9rem; font-weight: bold; letter-spacing: 0.06em; color: var(--muted); }
-.hero { text-align: center; padding: 24px 8px 32px; }
-h1 { font-size: clamp(1.85rem, 4vw, 2.65rem); margin: 8px auto 12px; line-height: 1.2; max-width: 850px; }
-.hero p { max-width: 780px; margin: 0 auto 20px; color: var(--muted); }
-.hero .notice { font-size: 0.9rem; margin: 14px auto 0; max-width: 740px; }
-.section-title { margin: 0 0 14px; font-size: 1.45rem; }
+.container { max-width: 1160px; margin: auto; padding: 26px 22px 28px; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(112px, 168px) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 46px);
+  margin-bottom: 30px;
+  border: 1px solid #68916c;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #235e36 0%, #18472d 55%, #123522 100%);
+  box-shadow: 0 18px 45px rgba(5,25,13,.32);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 85% 5%, rgba(172,218,128,.21), transparent 58%),
+    repeating-radial-gradient(ellipse at 105% 15%, transparent 0 28px, rgba(204,235,174,.09) 29px 30px, transparent 31px 54px);
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg,#9dc97a,#6bad72,#b9cb85);
+  pointer-events: none;
+}
+.brand-panel { min-width: 0; align-self: start; }
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px solid #e9dcc1;
+  box-shadow: 0 10px 22px rgba(8,26,16,.28);
+}
+.hero-content { min-width: 0; }
+.brand {
+  font-size: .85rem;
+  font-weight: bold;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #c4e8b5;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: clamp(1.9rem, 4.1vw, 3rem);
+  font-weight: 750;
+  margin: 0 0 12px;
+  line-height: 1.12;
+  max-width: 770px;
+  letter-spacing: -.035em;
+}
+.hero-content p { max-width: 670px; margin: 0 0 22px; color: var(--muted); }
+.hero .notice {
+  grid-column: 1 / -1;
+  border-top: 1px solid rgba(204,235,174,.26);
+  padding-top: 15px;
+  font-size: .88rem;
+  margin: 0;
+  color: #e0eddd;
+}
+.section-title { margin: 0 0 16px; font-size: 1.45rem; letter-spacing: -.015em; }
 .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
 .box {
+  position: relative;
   display: flex; flex-direction: column; align-items: flex-start;
-  background: var(--earth); border: 1px solid var(--earth-edge);
-  border-radius: 14px; padding: 20px; box-shadow: 0 5px 14px rgba(0,0,0,0.2);
+  overflow: hidden;
+  background: linear-gradient(132deg, #553826, var(--earth));
+  border: 1px solid var(--earth-edge);
+  border-left: 4px solid #b4ce88;
+  border-radius: 14px;
+  padding: 21px 20px;
+  box-shadow: 0 6px 18px rgba(8,26,16,.21);
 }
 .box h3 { margin: 0 0 7px; font-size: 1.2rem; line-height: 1.35; }
-.box p { margin: 0 0 16px; color: #efe7df; }
+.box p { margin: 0 0 17px; color: #f2e9df; }
 .box .btn { margin-top: auto; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 10px 18px; border-radius: 7px;
-  background: linear-gradient(180deg, #a6e791, var(--leaf)); color: var(--ink);
-  text-decoration: none; font-weight: bold; line-height: 1.35;
+  min-height: 44px; max-width: 100%; padding: 11px 18px; border-radius: 9px;
+  background: linear-gradient(180deg, #cceba8, var(--leaf)); color: var(--ink);
+  text-decoration: none; text-align: center; font-weight: bold; line-height: 1.35;
+  border: 1px solid transparent;
 }
-.btn:hover { background: #b4eea4; }
+.btn:hover { background: #d9f3bf; border-color: #e1f3cb; }
+.hero-content .btn { box-shadow: 0 5px 16px rgba(7,28,17,.26); }
 a:focus-visible { outline: 3px solid #fff3c1; outline-offset: 4px; }
 .future { padding-top: 34px; }
 .future-intro { color: var(--muted); margin: -4px 0 16px; }
 .future-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.future-item { padding: 15px 17px; border: 1px solid #64825b; border-radius: 10px; background: #1d3920; }
+.future-item { padding: 16px 18px; border: 1px solid #658c63; border-radius: 12px; background: #214a2e; }
 .future-item h3 { margin: 0 0 5px; font-size: 1.05rem; }
-.status { color: #f2d9a4; font-size: 0.875rem; font-weight: bold; }
-footer { margin-top: 30px; border-top: 1px solid #64825b; padding-top: 18px; color: var(--muted); font-size: 0.87rem; }
+.status { color: #f2d9a4; font-size: .875rem; font-weight: bold; }
+footer { margin-top: 30px; border-top: 1px solid #64825b; padding-top: 18px; color: var(--muted); font-size: .87rem; }
 footer p { margin: 5px 0; }
 @media (max-width: 680px) {
-  .container { padding: 20px 14px; }
-  .hero { padding: 12px 0 25px; }
+  .container { padding: 15px 13px 24px; }
+  .hero { grid-template-columns: 1fr; row-gap: 18px; text-align: center; padding: 26px 18px 22px; border-radius: 18px; margin-bottom: 25px; }
+  .brand-panel { width: min(132px, 42vw); margin: 0 auto; }
+  .hero-content p { margin-left: auto; margin-right: auto; }
+  .hero-content .btn { width: 100%; }
   .grid, .future-grid { grid-template-columns: 1fr; gap: 12px; }
   .box { padding: 17px; }
   .box .btn { width: 100%; }
@@ -71,11 +145,15 @@ footer p { margin: 5px 0; }
 <body>
 <main class="container">
   <header class="hero">
-    <img class="brand-logo" src="assets/ptech-logo.webp" alt="PTECH logo" width="1024" height="1024">
-    <div class="brand">PūtaiaoTech · CRSS</div>
-    <h1>Climate Resilience Sustainability Services</h1>
-    <p>Workforce, project and environmental monitoring services supporting resilience, emissions reduction and sustainable development across Aotearoa New Zealand.</p>
-    <a href="monitor/index.html" class="btn">Open combined environmental monitoring hub</a>
+    <div class="brand-panel">
+      <img class="brand-logo" src="assets/ptech-logo.webp" alt="PTECH logo" width="1024" height="1024">
+    </div>
+    <div class="hero-content">
+      <div class="brand">PūtaiaoTech · CRSS</div>
+      <h1>Climate Resilience Sustainability Services</h1>
+      <p>Workforce, project and environmental monitoring services supporting resilience, emissions reduction and sustainable development across Aotearoa New Zealand.</p>
+      <a href="monitor/index.html" class="btn">Open combined environmental monitoring hub</a>
+    </div>
     <p class="notice">The monitoring tools are field-research prototypes for observations and planning. No live instruments are connected; validated methods, trusted devices and appropriate qualified review are required.</p>
   </header>
 
