@@ -155,3 +155,33 @@ a persistent project register, real project authorisation or enforced archive
 project association. Do not import archives from other projects; a production
 stable project ID, project-aware archive format and authorised retrieval are
 required before commercial release.
+
+## Terms-first industry, project and roster review (v0.6)
+This supersedes v0.5's one-active-project model. All eight industry cards
+remain visible for marketing; customers open draft terms, acknowledge them,
+then choose a fictional sign-in profile and confirm that profile’s draft access conditions before the industry, monthly/annual
+period, project name and job/visit reference become accessible. The management
+review uses the same terms-first sequence and a fictional manager profile.
+The proposed NZ$39/month base industry fee and annual alternative do not
+authorise any charge; final project, job and user allowances, simultaneous
+access and pricing need owner approval. Routine authorised assignment and
+roster changes must not themselves trigger a payment.
+
+Recommended production structure: organisation -> industry entitlement ->
+stable project ID -> job/visit ID -> operator/shift -> observations and audit
+history. Keep the project ID/name for related visits; start a separate project
+when appropriate rather than overwriting previous work. Name corrections
+preserve the ID, old label and change history. Rostered operators use individual
+accounts, never a shared password; role/assignment restrictions and authorised
+handover are production requirements.
+
+Preview only: the selected fictional labels are shown and used in archive
+filenames. Switching job retains the project label; starting a new project
+clears the project/job fields; handover retains project and job. New review
+sessions start empty and prompt for save and verification first if readings
+are unsaved. No authenticated accounts, unique persistent project/job IDs,
+shared project register, cross-user permission checks, operator audit trail,
+enforced archive association, payment or automatic roster handover are
+implemented. Fictional labels may appear in local browser history and local
+archive filenames; no actual personal data. Final hosting, security, legal and
+industry validation remain release gates. No production deployment is made.

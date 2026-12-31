@@ -109,7 +109,7 @@ test('portable review: exact CSP hashes, local navigation, and all 13 monitoring
   }finally{await rm(temp,{recursive:true,force:true});}
 });
 
-test('access review: terms must be opened and acknowledged for every selected service and management',async()=>{
+test('terms-first access: all eight industries, both billing periods, roster and safe job/project switching',async()=>{
   const temp=await mkdtemp(path.join(os.tmpdir(),'crss-access-')),out=path.join(temp,'portable');
   try{
     await buildPortable(out);
@@ -121,71 +121,106 @@ test('access review: terms must be opened and acknowledged for every selected se
     assert.ok(html.includes("style-src 'sha256-"+createHash('sha256').update(css).digest('base64')+"'"));
     const keys=['aquaculture','carbon-audits','climate-resilience','renewable-energy','urban-farming','waste-reduction','water-quality','oxygen-security'];
     const home=await readFile(path.join(out,'index.html'),'utf8');
-    const management=await readFile(path.join(out,'director.html'),'utf8');
+    const managerPage=await readFile(path.join(out,'director.html'),'utf8');
+    assert.match(home,/Explore all eight industries/);
     function setup(query){
-      const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],{value:'',checked:false,disabled:false,hidden:false,required:true,events:{},addEventListener(event,fn){this.events[event]=fn;}}]));
+      const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],{value:'',checked:false,disabled:false,hidden:false,required:true,events:{},setAttribute(k,v){this[k]=v;},addEventListener(event,fn){this.events[event]=fn;}}]));
       const $=id=>{assert.ok(ids.has(id),id);return ids.get(id);};
       const destinations=[];
       const location={href:pathToFileURL(path.join(out,'access.html')).href+query,assign:x=>destinations.push(x)};
-      runInNewContext(source,{document:{getElementById:$},location,URL});
+      runInNewContext(source,{document:{getElementById:$},location,URL,URLSearchParams});
       const submit=()=>$('accessForm').events.submit({preventDefault(){}});
-      return {$,destinations,submit};
+      const click=id=>$(id).events.click();
+      return {$,destinations,submit,click};
     }
+    function signIn(a,profile='technician-01'){
+      const $=a.$;
+      assert.equal($('termsStep').hidden,false);
+      assert.equal($('loginStep').hidden,true);
+      assert.equal($('assignmentStep').hidden,true);
+      assert.equal($('industry').disabled,true);
+      a.submit();a.click('termsNext');assert.equal($('loginStep').hidden,true);
+      $('accept').checked=true;a.click('termsNext');assert.equal($('loginStep').hidden,true,'terms must be opened');
+      $('accept').checked=false;a.click('termsLink');a.click('termsNext');assert.equal($('loginStep').hidden,true,'terms must be acknowledged');
+      $('accept').checked=true;$('accept').events.change();a.click('termsNext');
+      assert.equal($('termsStep').hidden,true);assert.equal($('loginStep').hidden,false);assert.equal($('assignmentStep').hidden,true);
+      if(profile!=='manager'){
+        a.click('loginNext');assert.equal($('assignmentStep').hidden,true,'profile required');
+        $('operator').value=profile;$('operator').events.change();
+      }
+      a.click('loginNext');assert.equal($('assignmentStep').hidden,false);
+      assert.equal($('loginStep').hidden,true);
+      assert.equal($('customerFields').hidden,true);
+      a.submit();assert.equal(a.destinations.length,0,'individual account confirmation is required');
+      $('accountAccept').checked=true;$('accountAccept').events.change();
+      assert.equal($('customerFields').hidden,profile==='manager');
+    }
+    const project='Sample <harbour> & test',job='JOB-01';
+    const fragment=(name,period,task,operator)=>'#review-project='+encodeURIComponent(name)+'&review-plan='+period+'&review-job='+encodeURIComponent(task)+'&review-operator='+operator;
+    function action(p,label){return p.$('roleContext').children.find(x=>x.className==='project-actions').children.find(x=>x.tag==='button'&&x.textContent===label);}
     for(const key of keys)for(const period of ['monthly','annual']){
-      assert.ok(home.includes('access.html?service='+key+'"'));
+      assert.ok(home.includes('access.html?industry='+key+'"'));
       const target=key==='oxygen-security'?'oxygen-monitor.html':key+'/workspace.html';
-      assert.ok(management.includes('href="'+target+'"'));
-      const a=setup('?service='+key),$=a.$;
-      assert.equal($('service').value,key);
-      $('project').value='Sample <harbour> & test';$('project').events.input();
-      assert.equal($('continue').disabled,true);
-      $('accept').checked=true;a.submit();assert.equal(a.destinations.length,0,'cannot proceed without opening terms');
-      $('accept').checked=false;$('termsLink').events.click();
-      a.submit();assert.equal(a.destinations.length,0,'cannot proceed without acceptance');
-      $('accept').checked=true;$('accept').events.change();assert.equal($('continue').disabled,true,'plan is required');
-      $('plan').value=period;$('plan').events.change();assert.equal($('continue').disabled,false);
-      a.submit();assert.equal(a.destinations[0],target+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
+      assert.ok(managerPage.includes('href="'+target+'"'));
+      const a=setup('?industry='+key),$=a.$;
+      $('project').value=project;$('job').value=job;$('plan').value=period;
+      a.submit();assert.equal(a.destinations.length,0);
+      signIn(a);
+      assert.equal($('industry').value,key);assert.equal($('industry').disabled,false);
+      $('job').value='';$('job').events.change();a.submit();assert.equal(a.destinations.length,0,'job reference required');
+      $('job').value=job;$('job').events.input();assert.equal($('continue').disabled,false);
+      a.submit();assert.equal(a.destinations[0],target+fragment(project,period,job,'technician-01'));
       const workspace=await readFile(path.join(out,target),'utf8');
-      const p=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
-      assert.ok(p.$('description').textContent.includes('Practice project: Sample <harbour> & test'));
+      const make=(name=project,jobRef=job,operator='technician-01')=>mockPage(workspace,pathToFileURL(path.join(out,target)).href+fragment(name,period,jobRef,operator));
+      const p=make();
+      assert.ok(p.$('description').textContent.includes('Practice project: '+project));
+      assert.ok(p.$('description').textContent.includes('Job: '+job));
+      assert.ok(p.$('description').textContent.includes('Roster review: Technician 01'));
       assert.notEqual(p.scope,'all');
       assert.ok(p.$('description').textContent.includes(period==='monthly'?'Monthly review':'Annual review'));
-      const action=p.$('roleContext').children.find(x=>x.className==='project-actions').children.find(x=>x.tag==='button');
-      p.$('demo').click();action.click();
-      assert.equal(p.destinations.length,0,'must verify current archive before starting a new project');
+      p.$('demo').click();
+      for(const label of ['Switch or start another job','Start another project','Change rostered operator'])action(p,label).click();
+      assert.equal(p.destinations.length,0,'dirty readings block all assignment switches');
       assert.match(p.$('status').textContent,/Save and verify/);
-      const empty=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
-      empty.$('roleContext').children.find(x=>x.className==='project-actions').children.find(x=>x.tag==='button').click();
-      const destination=new URL(empty.destinations[0]);
-      assert.equal(destination.searchParams.get('mode'),'next-project');
-      assert.equal(destination.searchParams.get('service'),key);
-      assert.equal(destination.searchParams.get('plan'),period);
-      const follow=setup(destination.search);
-      assert.equal(follow.$('service').disabled,true);assert.equal(follow.$('plan').disabled,true);
-      assert.equal(follow.$('service').value,key);assert.equal(follow.$('plan').value,period);
-      follow.$('project').value='Second project';
-      follow.submit();assert.equal(follow.destinations.length,0);
-      follow.$('termsLink').events.click();follow.$('accept').checked=true;follow.submit();
-      assert.equal(follow.destinations[0],target+'#review-project=Second%20project&review-plan='+period);
-      const fresh=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project=Second%20project&review-plan='+period);
-      assert.equal(fresh.$('demoCount').textContent,0);
+      for(const [label,mode] of [['Switch or start another job','next-job'],['Start another project','next-project'],['Change rostered operator','handover']]){
+        const empty=make();action(empty,label).click();const destination=new URL(empty.destinations[0]);
+        assert.equal(destination.searchParams.get('mode'),mode);
+        assert.equal(destination.searchParams.get('industry'),key);
+        assert.equal(destination.searchParams.get('plan'),period);
+        const follow=setup(destination.search+destination.hash);
+        follow.submit();assert.equal(follow.destinations.length,0);
+        signIn(follow,mode==='handover'?'technician-02':'technician-01');
+        assert.equal(follow.$('industry').disabled,true);assert.equal(follow.$('industry').value,key);
+        assert.equal(follow.$('plan').disabled,true);assert.equal(follow.$('plan').value,period);
+        if(mode==='next-project'){assert.equal(follow.$('project').value,'');follow.$('project').value='Second project';follow.$('job').value='JOB-01';}
+        if(mode==='next-job'){assert.equal(follow.$('project').value,project);assert.equal(follow.$('project').readOnly,true);follow.$('job').value='JOB-02';}
+        if(mode==='handover'){assert.equal(follow.$('project').value,project);assert.equal(follow.$('job').value,job);assert.equal(follow.$('job').readOnly,true);}
+        follow.submit();const expected=target+fragment(mode==='next-project'?'Second project':project,period,mode==='next-job'?'JOB-02':job,mode==='handover'?'technician-02':'technician-01');
+        assert.equal(follow.destinations[0],expected);
+        const fresh=mockPage(workspace,pathToFileURL(path.join(out,expected.split('#')[0])).href+'#'+expected.split('#')[1]);
+        assert.equal(fresh.$('demoCount').textContent,0);
+      }
       if(key==='aquaculture'&&period==='monthly'){
         p.$('pass').value='practice-only-passphrase';
         await p.$('save').click();
         p.$('pass').value='practice-only-passphrase';p.$('encryptedFile').files=[p.downloads[0]];
-        await p.$('encryptedFile').listeners.change();action.click();
-        assert.equal(p.destinations.length,1,'verified encrypted archive permits project switch');
+        await p.$('encryptedFile').listeners.change();action(p,'Switch or start another job').click();
+        assert.equal(p.destinations.length,1,'verified encrypted archive permits job switch');
         assert.match(p.$('status').textContent,/Saved encrypted archive verified/);
+        // Five jobs with the same project name; each has a fresh distinct session.
+        for(let n=1;n<=5;n++){
+          const f=make(project,'JOB-0'+n,n%2?'technician-01':'technician-02');
+          assert.ok(f.$('description').textContent.includes('Job: JOB-0'+n));assert.equal(f.$('demoCount').textContent,0);
+        }
       }
     }
-    const invalid=setup('?service=../../other');
-    assert.equal(invalid.$('service').value,'');
-    invalid.$('project').value='Sample';invalid.$('termsLink').events.click();invalid.$('accept').checked=true;
-    invalid.$('service').value='../../other';invalid.submit();assert.equal(invalid.destinations.length,0);
-    const m=setup('?mode=management');
-    assert.equal(m.$('customerFields').hidden,true);
-    m.submit();assert.equal(m.destinations.length,0);
-    m.$('termsLink').events.click();m.$('accept').checked=true;m.submit();
-    assert.deepEqual(m.destinations,['director.html']);
+    const invalid=setup('?industry=../../other');
+    signIn(invalid);assert.equal(invalid.$('industry').value,'');
+    invalid.$('project').value='Sample';invalid.$('job').value='JOB-01';invalid.$('plan').value='monthly';invalid.$('industry').value='../../other';
+    invalid.submit();assert.equal(invalid.destinations.length,0);
+    const brokenTransfer=setup('?mode=next-job&industry=aquaculture&plan=annual');
+    brokenTransfer.click('termsLink');brokenTransfer.$('accept').checked=true;brokenTransfer.click('termsNext');
+    assert.equal(brokenTransfer.$('loginStep').hidden,true);
+    const manager=setup('?mode=management');signIn(manager,'manager');manager.submit();assert.deepEqual(manager.destinations,['director.html']);
   }finally{await rm(temp,{recursive:true,force:true});}
 });
