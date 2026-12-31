@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {createHash,webcrypto} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+import {buildPortable,pages} from '../tools/build-portable.mjs';
+
+function mockPage(html,url){
+  class Element {
+    constructor(tag='div'){Object.assign(this,{tag,children:[],dataset:{},listeners:{},hidden:false,value:'',textContent:'',files:[],disabled:false});}
+    append(...v){this.children.push(...v);}
+    replaceChildren(...v){this.children=v;}
+    get options(){return this.children;}
+    querySelectorAll(tag){return this.children.filter(x=>x.tag===tag);}
+    querySelector(){return this.option??=new Element('option');}
+    setAttribute(k,v){this[k]=v;}
+    addEventListener(k,fn){this.listeners[k]=fn;}
+    scrollIntoView(){}
+    getContext(){return new Proxy({},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});}
+    click(){return this.listeners.click?.({preventDefault(){}});}
+    remove(){}
+    reportValidity(){return true;}
+  }
+  const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
+  const $=id=>{assert.ok(ids.has(id),'HTML ID missing: '+id);return ids.get(id);};
+  const [_,start,scope]=html.match(/data-start="([^"]+)" data-scope="([^"]+)"/);
+  const body=new Element('body');body.dataset={start,scope};
+  const form=$('reading');form.elements=Object.fromEntries(['site','device','sample','observedAt','parameter','value','method','calibrationDate','source','quality','notes'].map(k=>[k,new Element('input')]));
+  form.elements.parameter=$('parameter');
+  $('chart').width=680;$('chart').height=280;$('qualityFilter').value='all';$('activityType').value='electricity';
+  const note=new Element(),notice=new Element();
+  const document={body,getElementById:$,querySelector:s=>s==='.aside-note'?note:notice,createElement:tag=>new Element(tag),title:''};
+  const listeners={},downloads=[];
+  class LocalURL extends URL{static createObjectURL(blob){downloads.push(blob);return 'blob:local-test';}static revokeObjectURL(){}}
+  const window={addEventListener:(k,fn)=>{listeners[k]=fn;}};
+  const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  runInNewContext(source,{document,window,location:new LocalURL(url),URL:LocalURL,TextEncoder,TextDecoder,crypto:webcrypto,Blob,btoa,atob,setTimeout:()=>0,confirm:()=>true});
+  return {$,listeners,downloads,scope,start};
+}
+
+test('portable review: exact CSP hashes, local navigation, and all 13 monitoring screens execute',async()=>{
+  const temp=await mkdtemp(path.join(os.tmpdir(),'crss-test-')),out=path.join(temp,'portable');
+  try{
+    await buildPortable(out);
+    let monitors=0,links=0;
+    for(const name of pages){
+      const filename=path.join(out,name),html=await readFile(filename,'utf8');
+      assert.doesNotMatch(html,/<base\b|<script\b[^>]*\bsrc=|<script type="module"/i);
+      for(const [,target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+        if(target.startsWith('#')||/^https:\/\//.test(target))continue;
+        const uri=new URL(target,pathToFileURL(filename));assert.equal(uri.protocol,'file:');
+        const targetPath=decodeURIComponent(uri.pathname);
+        assert.ok(targetPath.startsWith(out+path.sep));assert.ok((await stat(targetPath)).isFile(),target);links++;
+      }
+      if(!html.includes('data-scope='))continue;
+      monitors++;
+      for(const [tag,directive] of [['script','script-src'],['style','style-src']]){
+        const content=html.match(new RegExp('<'+tag+'>([\\s\\S]*?)<\\/'+tag+'>'))[1];
+        const hash=createHash('sha256').update(content).digest('base64');
+        assert.ok(html.includes(directive+" 'sha256-"+hash+"'"),name);
+      }
+      const p=mockPage(html,pathToFileURL(filename).href);
+      assert.ok(p.$('parameter').options.length>0,name);
+      p.$('demo').click();
+      assert.equal(p.$('demoCount').textContent,3,name);
+      assert.equal(p.$('count').textContent,0,name);
+      if(name==='monitor/index.html'){
+        const warning=()=>{let prevented=false;p.listeners.beforeunload({preventDefault(){prevented=true;}});return prevented;};
+        assert.ok(warning(),'unsaved changes protect session');
+        p.$('pass').value='test-only-passphrase';
+        await p.$('save').click();
+        assert.equal(p.downloads.length,1);
+        assert.ok(warning(),'download request alone is not proof of save');
+        p.$('pass').value='wrong-test-passphrase';
+        p.$('encryptedFile').files=[p.downloads[0]];
+        await p.$('encryptedFile').listeners.change();
+        assert.ok(warning(),'wrong passphrase cannot mark saved');
+        p.$('pass').value='test-only-passphrase';p.$('encryptedFile').files=[p.downloads[0]];
+        await p.$('encryptedFile').listeners.change();
+        assert.match(p.$('status').textContent,/Saved encrypted archive verified/);
+        assert.equal(warning(),false,'exact decrypted copy verifies snapshot');
+        p.$('nav').children.find(x=>x.dataset.mode==='carbon').click();
+        p.$('demo').click();
+        assert.ok(warning(),'new readings restore warning');
+      }
+    }
+    assert.equal(monitors,13);
+    assert.ok(links>70);
+    assert.match(await readFile(path.join(out,'access.html'),'utf8'),/No card details/);
+    await assert.rejects(()=>buildPortable(out),/already exists/);
+  }finally{await rm(temp,{recursive:true,force:true});}
+});
