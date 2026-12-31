@@ -90,6 +90,14 @@ test('portable review: exact CSP hashes, local navigation, and all 13 monitoring
     assert.equal(monitors,13);
     assert.ok(links>70);
     assert.match(await readFile(path.join(out,'access.html'),'utf8'),/No card details/);
+    const terms=await readFile(path.join(out,'terms.html'),'utf8');
+    assert.match(terms,/Proposed terms — not a commercial agreement/);
+    assert.match(terms,/id="digital-currency"/);
+    assert.match(terms,/if introduced in the future/);
+    assert.match(terms,/PūtaiaoTechPro/);
+    assert.doesNotMatch(terms,/<(?:form|script|input)\b/i);
+    assert.match(await readFile(path.join(out,'access.html'),'utf8'),/href="terms.html"/);
+    assert.match(await readFile(path.join(out,'index.html'),'utf8'),/href="terms.html"/);
     await assert.rejects(()=>buildPortable(out),/already exists/);
   }finally{await rm(temp,{recursive:true,force:true});}
 });

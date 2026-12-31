@@ -7,7 +7,7 @@ import {Script} from 'node:vm';
 import {createHash} from 'node:crypto';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const services=['aquaculture','carbon-audits','climate-resilience','renewable-energy','urban-farming','waste-reduction','water-quality'];
-export const pages=['index.html','access.html','oxygen-security.html','oxygen-monitor.html','freshwater.html','ocean.html','air.html','lab.html','monitor/index.html','monitor/equipment.html',...services.flatMap(s=>[s+'/index.html',s+'/workspace.html'])];
+export const pages=['index.html','access.html','terms.html','oxygen-security.html','oxygen-monitor.html','freshwater.html','ocean.html','air.html','lab.html','monitor/index.html','monitor/equipment.html',...services.flatMap(s=>[s+'/index.html',s+'/workspace.html'])];
 const assets=['assets/ptech-logo.webp','monitor/monitor.css'];
 export async function buildPortable(output){
   output=path.resolve(output);
@@ -46,7 +46,7 @@ export async function buildPortable(output){
 2. Double-click index.html (Edge, Chrome or another modern browser). No local server or installation is required by this edition.
 3. Choose a service, then its app. Try Load simulated data first. The app does not need Wi-Fi for manual recording and CSV/JSON files.
 4. Save encrypted archives to your approved drive. The browser may default to Downloads: enable Ask where to save, choose the USB folder, and reopen the archive to verify. Do not store passwords in this folder. Close only after verified save. A browser that does not support Web Crypto on local files cannot use encrypted archives; do not enter sensitive data on it.
-5. External manufacturer and guidance links require Internet. Payment and account activation are not available.
+5. External manufacturer and guidance links require Internet. Payment and account activation are not available. Read proposed Terms & Conditions from the homepage or Access & payments; the terms page itself works offline.
 6. The local edition is a portable review build, not a validated monitoring instrument or licensed commercial release. No real equipment connected; no safety/compliance decisions. Keep HOLD-SEC: use a trusted device, practice data only until security and field validation are accepted.
 7. All records are in memory; no automatic persistence or synchronization. Each app has its own session. Export before switching pages. The combined hub keeps readings while switching its workspaces.
 `);

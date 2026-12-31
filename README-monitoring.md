@@ -89,3 +89,23 @@ The automated portable test checks all local navigation targets, generated CSP
 hashes, scripted initialisation in 13 monitoring screens using a mock DOM,
 simulated readings and encrypted archive verification. It does not replace
 real desktop/tablet browser testing, USB storage verification or field audits.
+
+
+## Draft terms and payment resilience (1 January 2027)
+The informational Terms & Conditions page is linked from the homepage and
+the Access & payments page, and included in the portable review package.
+It describes the proposed project-based service licence, Hnry-first payments,
+PayHive-to-PūtaiaoTechPro reconciliation, customer choice of lawful payment
+methods, and conditional future digital NZD support. It does not create a
+contract, accept payment, store payment credentials, enable automatic renewal,
+issue digital currency, or implement commercial entitlements. Any future
+payment method requires legal, provider, privacy, security and settlement
+review. The final contracting entity, pricing, project limits, cancellation,
+refund, privacy and support terms still require approval and legal review.
+No changes to any other application or integrations are made in this draft.
+
+Reference guidance (online):
+- Reserve Bank, Digital Cash: https://www.rbnz.govt.nz/money-and-cash/future-of-money/digital-cash
+- NZ Commerce Commission, Unfair contract terms: https://www.comcom.govt.nz/consumers/your-rights-as-a-consumer/unfair-contract-terms/
+- Consumer Protection, Subscriptions: https://www.consumerprotection.govt.nz/general-help/ways-to-buy-and-pay/subscriptions
+- Office of the Privacy Commissioner, Collecting personal information: https://www.privacy.org.nz/responsibilities/collecting/
