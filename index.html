@@ -39,7 +39,8 @@ a { color: inherit; }
   margin-bottom: 30px;
   border: 1px solid #68916c;
   border-radius: 24px;
-  background: linear-gradient(120deg, #235e36 0%, #18472d 55%, #123522 100%);
+  background: linear-gradient(120deg, #dceac6 0%, #c6dfa9 58%, #a8cf96 100%);
+  color: #193c25;
   box-shadow: 0 18px 45px rgba(5,25,13,.32);
 }
 .hero::before {
@@ -49,7 +50,7 @@ a { color: inherit; }
   inset: 0;
   background:
     radial-gradient(ellipse at 85% 5%, rgba(172,218,128,.21), transparent 58%),
-    repeating-radial-gradient(ellipse at 105% 15%, transparent 0 28px, rgba(204,235,174,.09) 29px 30px, transparent 31px 54px);
+    repeating-radial-gradient(ellipse at 105% 15%, transparent 0 28px, rgba(33,81,41,.09) 29px 30px, transparent 31px 54px);
   pointer-events: none;
 }
 .hero::after {
@@ -76,7 +77,7 @@ a { color: inherit; }
   font-weight: bold;
   letter-spacing: .09em;
   text-transform: uppercase;
-  color: #c4e8b5;
+  color: #315b37;
   margin-bottom: 10px;
 }
 h1 {
@@ -87,14 +88,14 @@ h1 {
   max-width: 770px;
   letter-spacing: -.035em;
 }
-.hero-content p { max-width: 670px; margin: 0 0 22px; color: var(--muted); }
+.hero-content p { max-width: 670px; margin: 0 0 22px; color: #2e4e35; }
 .hero .notice {
   grid-column: 1 / -1;
-  border-top: 1px solid rgba(204,235,174,.26);
+  border-top: 1px solid rgba(44,87,50,.25);
   padding-top: 15px;
   font-size: .88rem;
   margin: 0;
-  color: #e0eddd;
+  color: #2b492f;
 }
 .section-title { margin: 0 0 16px; font-size: 1.45rem; letter-spacing: -.015em; }
 .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
@@ -102,33 +103,34 @@ h1 {
   position: relative;
   display: flex; flex-direction: column; align-items: flex-start;
   overflow: hidden;
-  background: linear-gradient(132deg, #553826, var(--earth));
+  background: linear-gradient(132deg, #e0edce, #c6dead);
+  color: #1e3d25;
   border: 1px solid var(--earth-edge);
-  border-left: 4px solid #b4ce88;
+  border-left: 5px solid #896c48;
   border-radius: 14px;
   padding: 21px 20px;
   box-shadow: 0 6px 18px rgba(8,26,16,.21);
 }
 .box h3 { margin: 0 0 7px; font-size: 1.2rem; line-height: 1.35; }
-.box p { margin: 0 0 17px; color: #f2e9df; }
+.box p { margin: 0 0 17px; color: #36513a; }
 .box .btn { margin-top: auto; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; max-width: 100%; padding: 11px 18px; border-radius: 9px;
-  background: linear-gradient(180deg, #cceba8, var(--leaf)); color: var(--ink);
+  background: linear-gradient(180deg, #285d38, #1c472e); color: #fff;
   text-decoration: none; text-align: center; font-weight: bold; line-height: 1.35;
   border: 1px solid transparent;
 }
-.btn:hover { background: #d9f3bf; border-color: #e1f3cb; }
-.hero-access { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0 12px; font-weight: bold; color: #e0eddd; }
+.btn:hover { background: #173d27; border-color: #789965; }
+.hero-access { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 0 12px; font-weight: bold; color: #2b492f; }
 .hero-content .btn { box-shadow: 0 5px 16px rgba(7,28,17,.26); }
-a:focus-visible { outline: 3px solid #fff3c1; outline-offset: 4px; }
+a:focus-visible { outline: 3px solid #b47c31; outline-offset: 4px; }
 .future { padding-top: 34px; }
 .future-intro { color: var(--muted); margin: -4px 0 16px; }
 .future-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.future-item { padding: 16px 18px; border: 1px solid #658c63; border-radius: 12px; background: #214a2e; }
+.future-item { padding: 16px 18px; border: 1px solid #658c63; border-radius: 12px; background: #ecddc3; color: #3b3321; }
 .future-item h3 { margin: 0 0 5px; font-size: 1.05rem; }
-.status { color: #f2d9a4; font-size: .875rem; font-weight: bold; }
+.status { color: #704d23; font-size: .875rem; font-weight: bold; }
 footer { margin-top: 30px; border-top: 1px solid #64825b; padding-top: 18px; color: var(--muted); font-size: .87rem; }
 footer p { margin: 5px 0; }
 @media (max-width: 680px) {
@@ -154,54 +156,55 @@ footer p { margin: 5px 0; }
       <div class="brand">PūtaiaoTech · CRSS</div>
       <h1>Climate Resilience Sustainability Services</h1>
       <p>Workforce, project and environmental monitoring services supporting resilience, emissions reduction and sustainable development across Aotearoa New Zealand.</p>
-      <a href="monitor/index.html" class="btn">Open combined environmental monitoring hub</a>
-      <a class="hero-access" href="access.html">Access &amp; payments (planned)</a>
+      <a href="access.html" class="btn">Customer sign-in &amp; access</a>
+      <a class="hero-access" href="access.html?mode=management">Director / Team Manager review</a>
     </div>
     <p class="notice">The monitoring tools are field-research prototypes for observations and planning. No live instruments are connected; validated methods, trusted devices and appropriate qualified review are required.</p>
   </header>
 
   <section aria-labelledby="services-title">
-    <h2 class="section-title" id="services-title">Explore services</h2>
+    <h2 class="section-title" id="services-title">Explore all eight services</h2>
+    <p class="future-intro">Choose your service to review its access steps and Terms &amp; Conditions.</p>
     <div class="grid">
       <article class="box">
         <h3>Aquaculture</h3>
         <p>Support for sustainable marine farming and water-based projects.</p>
-        <a href="./aquaculture/" class="btn">Open Aquaculture</a>
+        <a href="access.html?service=aquaculture" class="btn">Select Aquaculture</a>
       </article>
       <article class="box">
         <h3>Carbon Audits</h3>
         <p>Record activity data and prepare documented draft emissions estimates.</p>
-        <a href="./carbon-audits/" class="btn">Open Carbon Audits</a>
+        <a href="access.html?service=carbon-audits" class="btn">Select Carbon Audits</a>
       </article>
       <article class="box">
         <h3>Climate Resilience</h3>
         <p>Adaptation planning and environmental risk workforce services.</p>
-        <a href="./climate-resilience/" class="btn">Open Climate Resilience</a>
+        <a href="access.html?service=climate-resilience" class="btn">Select Climate Resilience</a>
       </article>
       <article class="box">
         <h3>Renewable Energy</h3>
         <p>Solar, wind and clean energy workforce solutions.</p>
-        <a href="./renewable-energy/" class="btn">Open Renewable Energy</a>
+        <a href="access.html?service=renewable-energy" class="btn">Select Renewable Energy</a>
       </article>
       <article class="box">
         <h3>Urban Farming</h3>
         <p>Community food systems and regenerative growing.</p>
-        <a href="./urban-farming/" class="btn">Open Urban Farming</a>
+        <a href="access.html?service=urban-farming" class="btn">Select Urban Farming</a>
       </article>
       <article class="box">
         <h3>Waste Reduction</h3>
         <p>Recycling, reuse and circular economy workforce services.</p>
-        <a href="./waste-reduction/" class="btn">Open Waste Reduction</a>
+        <a href="access.html?service=waste-reduction" class="btn">Select Waste Reduction</a>
       </article>
       <article class="box">
         <h3>Water Quality</h3>
         <p>Record observations for freshwater and marine ecosystem monitoring.</p>
-        <a href="./water-quality/" class="btn">Open Water Quality</a>
+        <a href="access.html?service=water-quality" class="btn">Select Water Quality</a>
       </article>
       <article class="box">
         <h3>Oxygen Security</h3>
         <p>Record dissolved oxygen in water, gas-phase oxygen in air and separately identified laboratory measurements.</p>
-        <a href="oxygen-security.html" class="btn">Open Oxygen Security</a>
+        <a href="access.html?service=oxygen-security" class="btn">Select Oxygen Security</a>
       </article>
     </div>
   </section>

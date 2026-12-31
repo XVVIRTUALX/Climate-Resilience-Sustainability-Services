@@ -4,25 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#214b24">
-<title>Access &amp; payments | CRSS</title>
+<title>Sign-in &amp; project access | CRSS</title>
 <link rel="stylesheet" href="monitor/monitor.css">
 </head>
-<body>
-<header class="top"><a class="brand" href="index.html">CRSS <span>PūtaiaoTech</span></a><a class="header-link" href="index.html">Back to services</a></header>
-<main class="guide">
-<p class="eyebrow">CLIMATE RESILIENCE SUSTAINABILITY SERVICES</p>
-<h1>Access &amp; payments</h1>
-<p class="intro">A planned commercial access model for the CRSS environmental monitoring suite.</p>
-<div class="notice"><strong>Not available yet.</strong> Customer accounts, licensing, commercial subscriptions and payments are not active. This page does not collect funds or payment details.</div>
-<div class="columns">
-<section class="panel"><h2>Review edition</h2><p>Explore the current research and planning tools using simulated data. The tools are not validated for regulatory or safety decisions.</p><a href="monitor/index.html">Open combined monitoring hub →</a></section>
-<section class="panel"><h2>Commercial access</h2><p>Planned individual and organisation licences. Prices, licence terms, access verification and renewals are to be agreed before release.</p><p>Customers will select a service and name their project before requesting a licence. Director and team-manager access will be separate from the customer licence.</p><p class="small">In development — not available.</p></section>
+<body class="entry-page">
+<main class="entry-wrap">
+<header class="entry-header"><a href="index.html"><img src="assets/ptech-logo.webp" alt="PTECH logo" width="88" height="88"></a><div><p class="eyebrow">PŪTAIAOTECH · CRSS</p><h1 id="entryTitle">Customer sign-in &amp; project access</h1><p id="entryIntro">Choose one environmental service and give your practice project a name.</p></div><a class="entry-back" href="index.html">All services</a></header>
+<div class="entry-layout">
+<section class="entry-panel">
+<h2>Access review</h2>
+<p class="notice"><strong>Review only — no real account or licence.</strong> Use fictional project names and simulated data. Secure sign-in and commercial access are in development.</p>
+<form id="accessForm">
+<div id="customerFields">
+<label for="service">Choose your service</label>
+<select id="service" required>
+<option value="">Select a service</option>
+<option value="aquaculture">Aquaculture</option>
+<option value="carbon-audits">Carbon Audits</option>
+<option value="climate-resilience">Climate Resilience</option>
+<option value="renewable-energy">Renewable Energy</option>
+<option value="urban-farming">Urban Farming</option>
+<option value="waste-reduction">Waste Reduction</option>
+<option value="water-quality">Water Quality</option>
+<option value="oxygen-security">Oxygen Security</option>
+</select>
+<label for="project">Practice project name</label>
+<input id="project" type="text" maxlength="80" required autocomplete="off" placeholder="e.g. Sample harbour project">
+<p class="small">Use a made-up name only. This name labels the practice workspace for this visit; it is not a password or licence.</p>
 </div>
-<section class="panel"><h2>Planned payment options</h2><h3>Preferred: Hnry</h3><p>Hnry invoices with supported card or bank payment methods; Scan to Pay for in-person transactions. Payment integration and reconciliation require provider confirmation and testing.</p><h3>PayHive</h3><p>Planned shared payment interface for PūtaiaoTech apps, intended to connect to PūtaiaoTechPro for verified invoices, receipts and reconciliation. Alternative providers such as PayPal and Stripe can be added after verification. Future lawful payment methods can be integrated without replacing the monitoring tools.</p><h3>Future digital NZ dollar</h3><p>If Reserve Bank Digital Cash is introduced, CRSS may support it through approved providers following legal, security, privacy and reconciliation checks. It is not available now. The proposed policy retains payment choice where lawful and practical.</p><p class="small">No card details, passwords or payment credentials are requested. No automatic charge or access activation is available.</p></section>
-<section class="panel"><h2>Working offline</h2><p>The portable review edition can use local files with compatible browsers. Commercial access and payment confirmation would require a separate verified process. A payment made offline cannot be marked paid until independently confirmed.</p></section>
-<section class="panel"><h2>Terms &amp; conditions</h2><p>Review the proposed licence, payment-choice, digital currency, privacy and continuity conditions. No contract or payment is active in this edition.</p><a href="terms.html">Read draft Terms &amp; Conditions →</a></section>
-<footer class="footer product-credit">© 2027 PūtaiaoTech. Management on behalf of PūtaiaoTech: VOCC (Virtual Online Contact Centre).<br>AI Assist: AI-assisted development and documentation, with human-led oversight. <a href="terms.html">Draft Terms &amp; Conditions</a>.</footer>
+<p id="managementInfo" hidden>This separate review area lets the Director or Team Manager explore all eight services and the combined monitoring hub. It does not provide access to any customer records.</p>
+<div class="terms-step">
+<h2>Terms &amp; Conditions</h2>
+<p>Open and review the proposed terms before entering any practice workspace. The terms open in a new tab.</p>
+<a class="entry-button entry-secondary" id="termsLink" href="terms.html" target="_blank" rel="noopener noreferrer">Read Terms &amp; Conditions ↗</a>
+<label class="entry-check"><input type="checkbox" id="accept" disabled required> <span>I have read the draft Terms &amp; Conditions and understand this is a simulated review, not a commercial agreement.</span></label>
+</div>
+<button id="continue" class="entry-button" type="submit" disabled>Open selected practice workspace</button>
+<p id="entryStatus" class="small" role="status" aria-live="polite">Open the terms and acknowledge them to continue.</p>
+<noscript><p class="notice">JavaScript is needed for this local access review.</p></noscript>
+</form>
+</section>
+<aside class="entry-panel entry-payments">
+<h2>Licence &amp; payments</h2>
+<p><strong>Hnry — planned initial payment option</strong></p>
+<p>Invoice-based payments and supported card or bank methods are planned. Scan to Pay may be available for in-person payments. Awaiting provider confirmation.</p>
+<button type="button" class="entry-button" disabled>Secure sign-in / pay — not available</button>
+<hr>
+<h3>Future development</h3>
+<p>PayHive and PūtaiaoTechPro payment reconciliation; additional approved payment methods, including future lawful digital NZD if introduced.</p>
+<p class="small">No card details, passwords, payment credentials or real identity information are requested. Project selection and acknowledgement in this prototype do not enforce access control. Do not enter confidential information.</p>
+</aside>
+</div>
+<footer class="entry-footer product-credit">© 2027 PūtaiaoTech. Management on behalf of PūtaiaoTech: VOCC (Virtual Online Contact Centre).<br>AI Assist: AI-assisted development and documentation, with human-led oversight. <a href="terms.html">Draft Terms &amp; Conditions</a>.</footer>
 </main>
+<script src="access.js"></script>
 </body>
 </html>

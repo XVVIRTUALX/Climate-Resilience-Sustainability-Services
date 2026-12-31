@@ -37,7 +37,7 @@ function mockPage(html,url){
   class LocalURL extends URL{static createObjectURL(blob){downloads.push(blob);return 'blob:local-test';}static revokeObjectURL(){}}
   const window={addEventListener:(k,fn)=>{listeners[k]=fn;}};
   const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  runInNewContext(source,{document,window,location:new LocalURL(url),URL:LocalURL,TextEncoder,TextDecoder,crypto:webcrypto,Blob,btoa,atob,setTimeout:()=>0,confirm:()=>true});
+  runInNewContext(source,{document,window,location:new LocalURL(url),URL:LocalURL,URLSearchParams,TextEncoder,TextDecoder,crypto:webcrypto,Blob,btoa,atob,setTimeout:()=>0,confirm:()=>true});
   return {$,listeners,downloads,scope,start};
 }
 
@@ -105,5 +105,57 @@ test('portable review: exact CSP hashes, local navigation, and all 13 monitoring
     assert.match(await readFile(path.join(out,'access.html'),'utf8'),/href="terms.html"/);
     assert.match(await readFile(path.join(out,'index.html'),'utf8'),/href="terms.html"/);
     await assert.rejects(()=>buildPortable(out),/already exists/);
+  }finally{await rm(temp,{recursive:true,force:true});}
+});
+
+test('access review: terms must be opened and acknowledged for every selected service and management',async()=>{
+  const temp=await mkdtemp(path.join(os.tmpdir(),'crss-access-')),out=path.join(temp,'portable');
+  try{
+    await buildPortable(out);
+    const html=await readFile(path.join(out,'access.html'),'utf8');
+    const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const hash=createHash('sha256').update(source).digest('base64');
+    assert.ok(html.includes("script-src 'sha256-"+hash+"'"));
+    const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+    assert.ok(html.includes("style-src 'sha256-"+createHash('sha256').update(css).digest('base64')+"'"));
+    const keys=['aquaculture','carbon-audits','climate-resilience','renewable-energy','urban-farming','waste-reduction','water-quality','oxygen-security'];
+    const home=await readFile(path.join(out,'index.html'),'utf8');
+    const management=await readFile(path.join(out,'director.html'),'utf8');
+    function setup(query){
+      const ids=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],{value:'',checked:false,disabled:false,hidden:false,required:true,events:{},addEventListener(event,fn){this.events[event]=fn;}}]));
+      const $=id=>{assert.ok(ids.has(id),id);return ids.get(id);};
+      const destinations=[];
+      const location={href:pathToFileURL(path.join(out,'access.html')).href+query,assign:x=>destinations.push(x)};
+      runInNewContext(source,{document:{getElementById:$},location,URL});
+      const submit=()=>$('accessForm').events.submit({preventDefault(){}});
+      return {$,destinations,submit};
+    }
+    for(const key of keys){
+      assert.ok(home.includes('access.html?service='+key+'"'));
+      const target=key==='oxygen-security'?'oxygen-monitor.html':key+'/workspace.html';
+      assert.ok(management.includes('href="'+target+'"'));
+      const a=setup('?service='+key),$=a.$;
+      assert.equal($('service').value,key);
+      $('project').value='Sample <harbour> & test';$('project').events.input();
+      assert.equal($('continue').disabled,true);
+      $('accept').checked=true;a.submit();assert.equal(a.destinations.length,0,'cannot proceed without opening terms');
+      $('accept').checked=false;$('termsLink').events.click();
+      a.submit();assert.equal(a.destinations.length,0,'cannot proceed without acceptance');
+      $('accept').checked=true;$('accept').events.change();assert.equal($('continue').disabled,false);
+      a.submit();assert.equal(a.destinations[0],target+'#review-project='+encodeURIComponent($('project').value));
+      const workspace=await readFile(path.join(out,target),'utf8');
+      const p=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value));
+      assert.ok(p.$('description').textContent.includes('Practice project: Sample <harbour> & test'));
+      assert.notEqual(p.scope,'all');
+    }
+    const invalid=setup('?service=../../other');
+    assert.equal(invalid.$('service').value,'');
+    invalid.$('project').value='Sample';invalid.$('termsLink').events.click();invalid.$('accept').checked=true;
+    invalid.$('service').value='../../other';invalid.submit();assert.equal(invalid.destinations.length,0);
+    const m=setup('?mode=management');
+    assert.equal(m.$('customerFields').hidden,true);
+    m.submit();assert.equal(m.destinations.length,0);
+    m.$('termsLink').events.click();m.$('accept').checked=true;m.submit();
+    assert.deepEqual(m.destinations,['director.html']);
   }finally{await rm(temp,{recursive:true,force:true});}
 });

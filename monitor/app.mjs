@@ -3,7 +3,9 @@ import {ROLE_APPS,allowedModules,initialMode,assertAppRecords,selectWorkflow,wor
 const $=id=>document.getElementById(id);
 const form=$('reading');
 const scope=document.body.dataset.scope||'all',allowed=allowedModules(scope),dedicated=scope!=='all';
-const query=new URL(location.href).searchParams;
+const address=new URL(location.href),query=address.searchParams;
+const practiceName=new URLSearchParams(address.hash.slice(1)).get('review-project')?.trim()||'';
+const practiceLabel=dedicated&&practiceName.length<=80&&!/[\u0000-\u001f\u007f]/.test(practiceName)?practiceName:'';
 let mode=initialMode(scope,query.get('module'),document.body.dataset.start||'water');
 let activeWorkflow=null,estimate=null;
 const archivePrefix=scope==='all'?'CRSS':'CRSS_'+scope;
@@ -64,7 +66,7 @@ function setMode(m,work=null){
   if(!allowed.includes(m))throw Error('Workspace outside this app');
   mode=m;activeSeries='';activeWorkflow=null;
   const title=dedicated?ROLE_APPS[mode].title:MODULES[mode].title;
-  $('heading').textContent=title;$('description').textContent=MODULES[mode].description;
+  $('heading').textContent=title;$('description').textContent=MODULES[mode].description+(practiceLabel?' · Practice project: '+practiceLabel:'');
   document.title=title+' | CRSS';
   for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.mode===mode?'page':'false');
   $('carbonEstimate').hidden=mode!=='carbon';

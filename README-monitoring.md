@@ -125,3 +125,18 @@ PūtaiaoTech copyright, VOCC management on its behalf, and AI Assist attribution
 Original historical backup pages remain unchanged.
 Reference guidance (online): https://www.privacy.org.nz/privacy-principles/5/
 and the Commerce Commission's unfair contract terms guidance.
+
+## Customer and management access review (v0.4)
+The service catalogue shows all eight services for marketing. Each card routes
+through the access review; the visitor opens draft terms and acknowledges them,
+selects one service and enters a fictional project name. The selected dedicated
+workspace displays the practice name from a URL fragment; no project database,
+identity information or licence is created. The fragment can remain in local
+browser history, so it must contain no real or confidential details.
+Director/Team Manager review has a separate terms step and overview of all eight
+workspaces plus the combined hub. The directory is not an authenticated role.
+This is a navigation prototype, NOT an access-control boundary: direct workspace
+URLs and local HTML files can be opened. Real identity, server-side entitlement,
+licence/project authorization, versioned acceptance records, payment verification
+and trusted offline access are release blockers. Hnry alone is planned initially;
+other payment integrations remain future development. No production publication.

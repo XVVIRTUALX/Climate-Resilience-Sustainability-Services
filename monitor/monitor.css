@@ -24,3 +24,24 @@ main{min-width:0;padding:30px clamp(15px,3vw,40px) 20px}.eyebrow{color:#3f765d;f
 
 /* Generous touch targets for field tablets and phones. */
 button,input:not([type=file]),select{min-height:44px}
+
+/* CRSS access and management preview: lighter leaf greens over forest. */
+.entry-page{background:radial-gradient(ellipse at 50% 0%,#39854b,#1b4b2c 45%,#0d291a);min-height:100vh;color:#193c25}
+.entry-wrap{max-width:1140px;margin:auto;padding:26px 22px}
+.entry-header{display:flex;gap:22px;align-items:center;padding:25px;background:linear-gradient(120deg,#e2edcf,#acd19b);border:1px solid #8eb77b;border-radius:20px;margin-bottom:22px}
+.entry-header img{display:block;border-radius:12px;box-shadow:0 4px 12px #193c2533}
+.entry-header h1{font-size:clamp(25px,3vw,35px);margin:0 0 8px;color:#193c25}
+.entry-header p:last-child{margin:0;color:#35513b}.entry-back{margin-left:auto;white-space:nowrap;font-weight:700}
+.entry-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.entry-panel{background:#f3f6e9;border:1px solid #a8c49b;border-radius:15px;border-left:5px solid #896c48;padding:24px;margin-bottom:18px}
+.entry-panel h2{font-size:21px}.entry-panel label{font-size:15px;margin:16px 0 6px}.entry-panel select,.entry-panel input[type=text]{font-size:16px;border-color:#adbf9e;background:white}
+.entry-payments{background:#e8ebd8}.entry-payments h3{font-size:16px}.entry-payment p{line-height:1.6}
+.entry-panel hr{border:0;border-top:1px solid #b9c9ac;margin:22px 0}
+.entry-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:8px;text-decoration:none;background:#245738;color:white;font:700 14px/1.4 system-ui,sans-serif;text-align:center}
+.entry-button:hover:not(:disabled){background:#153d27}.entry-secondary{background:#dceac6;color:#234b30;border-color:#9bb988}.entry-secondary:hover:not(:disabled){background:#c7dfad}.entry-button:disabled{background:#647565;color:white;opacity:.7}
+.terms-step{background:#e1edcf;border:1px solid #a9c698;border-radius:11px;padding:18px;margin:23px 0 18px}
+.entry-check{display:flex;gap:12px;align-items:flex-start;margin:17px 0 0!important;line-height:1.6}
+.entry-check input[type=checkbox]{width:21px;height:21px;min-height:21px;flex:none;margin:2px 0 0;accent-color:#245738}
+.director-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.director-service{display:flex;min-height:76px;flex-direction:column;justify-content:center;gap:5px;padding:15px;background:#dceac6;border:1px solid #abc49a;border-left:4px solid #896c48;border-radius:8px;color:#24492e;text-decoration:none}.director-service:hover{background:#c7dfa9}.director-service span{font-size:13px}
+.entry-footer{color:#e1ecd7;font-size:13px;border-top:1px solid #759b69;padding:15px 0}.entry-footer a{color:#e1ecd7}
+@media(max-width:750px){.entry-wrap{padding:15px 13px}.entry-header{align-items:flex-start;flex-wrap:wrap;padding:18px;gap:14px}.entry-header img{width:66px;height:66px}.entry-header>div{flex:1}.entry-back{margin-left:0}.entry-layout{grid-template-columns:1fr;gap:0}.entry-panel{padding:17px}.director-grid{grid-template-columns:1fr}.entry-panel .entry-button{width:100%}}
