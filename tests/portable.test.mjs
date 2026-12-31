@@ -49,6 +49,9 @@ test('portable review: exact CSP hashes, local navigation, and all 13 monitoring
     for(const name of pages){
       const filename=path.join(out,name),html=await readFile(filename,'utf8');
       assert.doesNotMatch(html,/<base\b|<script\b[^>]*\bsrc=|<script type="module"/i);
+      assert.match(html,/© 2027 PūtaiaoTech/);
+      assert.match(html,/Management on behalf of PūtaiaoTech: VOCC/);
+      assert.match(html,/AI Assist: AI-assisted development/);
       for(const [,target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
         if(target.startsWith('#')||/^https:\/\//.test(target))continue;
         const uri=new URL(target,pathToFileURL(filename));assert.equal(uri.protocol,'file:');
@@ -93,6 +96,9 @@ test('portable review: exact CSP hashes, local navigation, and all 13 monitoring
     const terms=await readFile(path.join(out,'terms.html'),'utf8');
     assert.match(terms,/Proposed terms — not a commercial agreement/);
     assert.match(terms,/id="digital-currency"/);
+    assert.match(terms,/id="security-responsibility"/);
+    assert.match(terms,/id="ai-assist"/);
+    assert.match(terms,/does not prevent any party from making a lawful complaint/);
     assert.match(terms,/if introduced in the future/);
     assert.match(terms,/PūtaiaoTechPro/);
     assert.doesNotMatch(terms,/<(?:form|script|input)\b/i);

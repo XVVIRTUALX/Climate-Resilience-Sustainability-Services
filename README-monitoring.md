@@ -109,3 +109,19 @@ Reference guidance (online):
 - NZ Commerce Commission, Unfair contract terms: https://www.comcom.govt.nz/consumers/your-rights-as-a-consumer/unfair-contract-terms/
 - Consumer Protection, Subscriptions: https://www.consumerprotection.govt.nz/general-help/ways-to-buy-and-pay/subscriptions
 - Office of the Privacy Commissioner, Collecting personal information: https://www.privacy.org.nz/responsibilities/collecting/
+
+
+## Security responsibility and common attribution (draft v0.3)
+The draft terms now distinguish responsibilities for the systems each party
+controls, independent security events, evidence-based incident investigation,
+reasonable safeguards and proportionate containment. No blanket exemption
+from responsibility or statutory rights is proposed. Security reporting,
+incident handling and liability allocation need legal and operational review
+before activation. Proposed AI transparency makes clear that development
+assistance is distinct from operational AI processing, and future operational
+AI features require prior security/privacy/accuracy review and human oversight.
+All active service and monitoring screens and the access/terms pages carry
+PūtaiaoTech copyright, VOCC management on its behalf, and AI Assist attribution.
+Original historical backup pages remain unchanged.
+Reference guidance (online): https://www.privacy.org.nz/privacy-principles/5/
+and the Commerce Commission's unfair contract terms guidance.
