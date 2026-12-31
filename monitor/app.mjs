@@ -15,7 +15,9 @@ if(dedicated){
   $('importHelp').textContent='Import CRSS CSV / JSON for this app only. Vendor exports require verified conversion. Archives containing records outside this app are rejected without changes.';
 }
 
-let records=[],dirty=false,activeSeries='',busy=false;
+let records=[],dirty=false,activeSeries='',busy=false,pendingEncrypted=null;
+if(location.protocol==='file:')document.querySelector('.aside-note').textContent='PūtaiaoTech · USB / local edition • No automatic storage';
+if(!globalThis.crypto?.subtle)document.querySelector('.notice').append(' Encrypted archives are unavailable in this browser context. Use a supported trusted browser; do not enter sensitive data.');
 const fmt=new Intl.NumberFormat('en-NZ',{maximumSignificantDigits:8});
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;}
 function tell(message,error=false){const el=$('status');el.textContent=message;el.className=error?'status-text status-error':'status-text';}
@@ -54,7 +56,7 @@ function roleUI(){
   form.elements.method.placeholder=role.hint;form.elements.notes.placeholder=role.context;
   $('guidanceTitle').textContent=role.title+' — resources & guidance';
   $('guidanceList').replaceChildren(...role.guidance.map(t=>node('li',t)));
-  $('guidanceLinks').replaceChildren(...(role.resources||[]).map(r=>{const a=node('a',r.title+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';return a;}));
+  $('guidanceLinks').replaceChildren(...(role.resources||[]).map(r=>{const a=node('a',r.title+' (online) ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';return a;}));
   // No unrelated workspaces appear in a dedicated single-role app.
   $('workflows').replaceChildren(...role.workflows.map(w=>{const b=node('button',w.title);b.type='button';b.dataset.workflow=w.id;b.addEventListener('click',()=>applyWorkflow(w.id,true));return b;}));
 }
@@ -157,22 +159,29 @@ $('import').addEventListener('click',async()=>{
 $('save').addEventListener('click',async()=>{
   if(busy)return;locked(true);
   try{if(!records.length)throw Error('No readings to export');const snapshot=records,pass=$('pass').value;
-    const encrypted=await encryptArchive(snapshot,pass);download(archivePrefix+'_encrypted_'+stamp()+'.json',JSON.stringify(encrypted));$('pass').value='';
-    if(records===snapshot)dirty=false;render();tell('Encrypted download requested. Confirm the file is on your intended drive and reopen it to verify.');}
+    const encrypted=await encryptArchive(snapshot,pass),text=JSON.stringify(encrypted);
+    if(encrypted.payload.length>14000000||text.length>15000000)throw Error('Archive exceeds restore limit; use smaller sessions. No file was exported.');
+    download(archivePrefix+'_encrypted_'+stamp()+'.json',text);pendingEncrypted={snapshot,text};$('pass').value='';
+    render();tell('Encrypted download requested. Save to your approved drive, then enter the passphrase and use Open encrypted to verify the saved copy. Unsaved-change protection remains active until verification.');}
   catch(e){tell(e.message,true);}finally{locked(false);}
 });
 $('open').addEventListener('click',()=>$('encryptedFile').click());
 $('encryptedFile').addEventListener('change',async()=>{
   if(busy)return;locked(true);
-  try{const content=await readFile($('encryptedFile').files[0]),incoming=await decryptArchive(JSON.parse(content),$('pass').value);commit(incoming,'Encrypted archive opened');$('pass').value='';}
+  try{const content=await readFile($('encryptedFile').files[0]),incoming=await decryptArchive(JSON.parse(content),$('pass').value);
+    const verified=!!pendingEncrypted&&records===pendingEncrypted.snapshot&&content===pendingEncrypted.text;
+    commit(incoming,'Encrypted archive opened');$('pass').value='';
+    if(verified){dirty=false;pendingEncrypted=null;render();tell('Saved encrypted archive verified. All current readings are present.');}
+  }
   catch(e){tell(e.message,true);}finally{$('encryptedFile').value='';locked(false);}
 });
 $('plain').addEventListener('click',()=>{
   if(!records.length){tell('No readings to export',true);return;}
   if(!confirm('This file is unencrypted. Export only on a trusted device, to approved storage. Continue?'))return;
-  download(archivePrefix+'_readings_'+stamp()+'.json',JSON.stringify(archive(records),null,2));dirty=false;render();tell('Unencrypted download requested. Verify its destination.');
+  const text=JSON.stringify(archive(records),null,2);if(new Blob([text]).size>15000000){tell('Archive exceeds restore limit; use smaller sessions.',true);return;}
+  download(archivePrefix+'_readings_'+stamp()+'.json',text);render();tell('Unencrypted download requested. Verify its destination; use an encrypted verified copy to clear the unsaved-change warning.');
 });
-$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all readings in this app session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
+$('clear').addEventListener('click',()=>{if(!records.length)return;if(!confirm('Clear all readings in this app session? Confirm you have saved and verified any archive needed.'))return;records=[];dirty=false;pendingEncrypted=null;activeSeries='';render();tell('Session cleared. Existing exported files are unchanged.');});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 function estimateUnits(){
   const unit=PARAMETERS[$('activityType').value].unit;
