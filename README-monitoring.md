@@ -56,3 +56,36 @@ automatically assigned emissions scopes, aggregation or compliance claims.
 The original data/register workflow is still available.
 
 Run both test files with `node --test tests/*.test.mjs`.
+
+## Portable review edition (USB)
+Build from this source with Node.js (no third-party packages):
+```sh
+node tools/build-portable.mjs ../CRSS-Portable-Review
+```
+Use a new output directory. Copy the complete generated folder to a USB drive,
+then open its index.html in a compatible browser. The build converts only the
+known named ES-module boundaries into a classic local script, retains the same
+measurement logic and all 12 dedicated/grouped apps plus the combined hub.
+Directory links become explicit index.html links. External reference links
+still need Internet. The portable output is not a second app or a source of
+truth; regenerate from this repository. It contains no credentials or data.
+A browser must support local Web Crypto to encrypt archives: otherwise do not
+use it for sensitive data. Test actual devices and browsers before release.
+No automatic data persistence/sync is introduced. Downloads are browser-managed.
+Encrypted download requests keep the unsaved-change warning active until the
+same archive is selected from the intended storage and successfully decrypted.
+A newer reading or other change requires a fresh archive and verification.
+
+## Access and payments (release gate)
+Access & payments is a clearly labelled, informational page only. Hnry is the
+preferred prospective provider; PayHive is the planned shared integration.
+No account, checkout, payment, licence enforcement or customer data is enabled.
+Confirm provider capability, pricing and terms, secure identity/access,
+payment receipt/reconciliation and trusted-device tests before enabling payment.
+Keep future methods modular; no card credentials in GitHub or browser storage.
+The review edition must not be marketed as operational or certified.
+
+The automated portable test checks all local navigation targets, generated CSP
+hashes, scripted initialisation in 13 monitoring screens using a mock DOM,
+simulated readings and encrypted archive verification. It does not replace
+real desktop/tablet browser testing, USB storage verification or field audits.
