@@ -21,3 +21,6 @@ main{min-width:0;padding:30px clamp(15px,3vw,40px) 20px}.eyebrow{color:#3f765d;f
 .guidance-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
 .estimate .wide{grid-column:1/-1}.estimate-result{margin:12px 0 0;color:var(--green);font-weight:600}
 @media(max-width:650px){.role-task{display:block}.scope-tag{display:inline-block;margin-top:10px}#roleNav nav{overflow:auto;flex-direction:row}.estimate .form-grid{grid-template-columns:1fr}}
+
+/* Generous touch targets for field tablets and phones. */
+button,input:not([type=file]),select{min-height:44px}
