@@ -33,12 +33,13 @@ function mockPage(html,url){
   $('chart').width=680;$('chart').height=280;$('qualityFilter').value='all';$('activityType').value='electricity';
   const note=new Element(),notice=new Element();
   const document={body,getElementById:$,querySelector:s=>s==='.aside-note'?note:notice,createElement:tag=>new Element(tag),title:''};
-  const listeners={},downloads=[];
+  const listeners={},downloads=[],destinations=[];
   class LocalURL extends URL{static createObjectURL(blob){downloads.push(blob);return 'blob:local-test';}static revokeObjectURL(){}}
   const window={addEventListener:(k,fn)=>{listeners[k]=fn;}};
   const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  runInNewContext(source,{document,window,location:new LocalURL(url),URL:LocalURL,URLSearchParams,TextEncoder,TextDecoder,crypto:webcrypto,Blob,btoa,atob,setTimeout:()=>0,confirm:()=>true});
-  return {$,listeners,downloads,scope,start};
+  const location=new LocalURL(url);location.assign=target=>destinations.push(target);
+  runInNewContext(source,{document,window,location,URL:LocalURL,URLSearchParams,TextEncoder,TextDecoder,crypto:webcrypto,Blob,btoa,atob,setTimeout:()=>0,confirm:()=>true});
+  return {$,listeners,downloads,destinations,scope,start};
 }
 
 test('portable review: exact CSP hashes, local navigation, and all 13 monitoring screens execute',async()=>{
@@ -130,7 +131,7 @@ test('access review: terms must be opened and acknowledged for every selected se
       const submit=()=>$('accessForm').events.submit({preventDefault(){}});
       return {$,destinations,submit};
     }
-    for(const key of keys){
+    for(const key of keys)for(const period of ['monthly','annual']){
       assert.ok(home.includes('access.html?service='+key+'"'));
       const target=key==='oxygen-security'?'oxygen-monitor.html':key+'/workspace.html';
       assert.ok(management.includes('href="'+target+'"'));
@@ -141,12 +142,41 @@ test('access review: terms must be opened and acknowledged for every selected se
       $('accept').checked=true;a.submit();assert.equal(a.destinations.length,0,'cannot proceed without opening terms');
       $('accept').checked=false;$('termsLink').events.click();
       a.submit();assert.equal(a.destinations.length,0,'cannot proceed without acceptance');
-      $('accept').checked=true;$('accept').events.change();assert.equal($('continue').disabled,false);
-      a.submit();assert.equal(a.destinations[0],target+'#review-project='+encodeURIComponent($('project').value));
+      $('accept').checked=true;$('accept').events.change();assert.equal($('continue').disabled,true,'plan is required');
+      $('plan').value=period;$('plan').events.change();assert.equal($('continue').disabled,false);
+      a.submit();assert.equal(a.destinations[0],target+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
       const workspace=await readFile(path.join(out,target),'utf8');
-      const p=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value));
+      const p=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
       assert.ok(p.$('description').textContent.includes('Practice project: Sample <harbour> & test'));
       assert.notEqual(p.scope,'all');
+      assert.ok(p.$('description').textContent.includes(period==='monthly'?'Monthly review':'Annual review'));
+      const action=p.$('roleContext').children.find(x=>x.className==='project-actions').children.find(x=>x.tag==='button');
+      p.$('demo').click();action.click();
+      assert.equal(p.destinations.length,0,'must verify current archive before starting a new project');
+      assert.match(p.$('status').textContent,/Save and verify/);
+      const empty=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project='+encodeURIComponent($('project').value)+'&review-plan='+period);
+      empty.$('roleContext').children.find(x=>x.className==='project-actions').children.find(x=>x.tag==='button').click();
+      const destination=new URL(empty.destinations[0]);
+      assert.equal(destination.searchParams.get('mode'),'next-project');
+      assert.equal(destination.searchParams.get('service'),key);
+      assert.equal(destination.searchParams.get('plan'),period);
+      const follow=setup(destination.search);
+      assert.equal(follow.$('service').disabled,true);assert.equal(follow.$('plan').disabled,true);
+      assert.equal(follow.$('service').value,key);assert.equal(follow.$('plan').value,period);
+      follow.$('project').value='Second project';
+      follow.submit();assert.equal(follow.destinations.length,0);
+      follow.$('termsLink').events.click();follow.$('accept').checked=true;follow.submit();
+      assert.equal(follow.destinations[0],target+'#review-project=Second%20project&review-plan='+period);
+      const fresh=mockPage(workspace,pathToFileURL(path.join(out,target)).href+'#review-project=Second%20project&review-plan='+period);
+      assert.equal(fresh.$('demoCount').textContent,0);
+      if(key==='aquaculture'&&period==='monthly'){
+        p.$('pass').value='practice-only-passphrase';
+        await p.$('save').click();
+        p.$('pass').value='practice-only-passphrase';p.$('encryptedFile').files=[p.downloads[0]];
+        await p.$('encryptedFile').listeners.change();action.click();
+        assert.equal(p.destinations.length,1,'verified encrypted archive permits project switch');
+        assert.match(p.$('status').textContent,/Saved encrypted archive verified/);
+      }
     }
     const invalid=setup('?service=../../other');
     assert.equal(invalid.$('service').value,'');

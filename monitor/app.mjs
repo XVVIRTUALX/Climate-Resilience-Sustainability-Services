@@ -4,11 +4,15 @@ const $=id=>document.getElementById(id);
 const form=$('reading');
 const scope=document.body.dataset.scope||'all',allowed=allowedModules(scope),dedicated=scope!=='all';
 const address=new URL(location.href),query=address.searchParams;
-const practiceName=new URLSearchParams(address.hash.slice(1)).get('review-project')?.trim()||'';
+const reviewParams=new URLSearchParams(address.hash.slice(1));
+const practiceName=reviewParams.get('review-project')?.trim()||'';
 const practiceLabel=dedicated&&practiceName.length<=80&&!/[\u0000-\u001f\u007f]/.test(practiceName)?practiceName:'';
 let mode=initialMode(scope,query.get('module'),document.body.dataset.start||'water');
 let activeWorkflow=null,estimate=null;
-const archivePrefix=scope==='all'?'CRSS':'CRSS_'+scope;
+const practicePlan=['monthly','annual'].includes(reviewParams.get('review-plan'))?reviewParams.get('review-plan'):'';
+const serviceKey={aquaculture:'aquaculture',carbon:'carbon-audits',climate:'climate-resilience',energy:'renewable-energy',farming:'urban-farming',waste:'waste-reduction',water:'water-quality',oxygen:'oxygen-security'}[scope];
+const projectSlug=practiceLabel.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48)||'practice';
+const archivePrefix=(scope==='all'?'CRSS':'CRSS_'+scope)+(practiceLabel?'_project_'+projectSlug:'');
 if(dedicated){
   $('roleNav').hidden=false;$('roleContext').hidden=false;$('guidance').hidden=false;
   $('nav').hidden=allowed.length===1;
@@ -66,7 +70,7 @@ function setMode(m,work=null){
   if(!allowed.includes(m))throw Error('Workspace outside this app');
   mode=m;activeSeries='';activeWorkflow=null;
   const title=dedicated?ROLE_APPS[mode].title:MODULES[mode].title;
-  $('heading').textContent=title;$('description').textContent=MODULES[mode].description+(practiceLabel?' · Practice project: '+practiceLabel:'');
+  $('heading').textContent=title;$('description').textContent=MODULES[mode].description+(practiceLabel?' · Practice project: '+practiceLabel+(practicePlan?' · '+(practicePlan==='monthly'?'Monthly review':'Annual review'):''):'');
   document.title=title+' | CRSS';
   for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.mode===mode?'page':'false');
   $('carbonEstimate').hidden=mode!=='carbon';
@@ -213,3 +217,19 @@ $('prepareEstimate').addEventListener('click',()=>{
 });
 estimateUnits();
 setMode(mode,query.get('work'));
+// A new project opens a clean session instead of relabelling old readings.
+if(practiceLabel&&practicePlan&&serviceKey){
+  const newProject=node('button','Start another project');newProject.type='button';newProject.className='secondary';
+  const projectActions=node('div');projectActions.className='project-actions';
+  const explanation=node('p','Save and verify the current project archive before switching. The new project starts empty; no new payment or licence is activated.');
+  projectActions.append(newProject,explanation);$('roleContext').append(projectActions);
+  newProject.addEventListener('click',()=>{
+    if(busy){tell('Wait for the current archive operation to finish.',true);return;}
+    if(dirty){tell('Save and verify the encrypted archive for this project before starting another.',true);return;}
+    if(!confirm('Start a new practice project? Any unsubmitted form entries will be lost. Saved archives remain unchanged.'))return;
+    const destination=new URL(scope==='oxygen'?'access.html':'../access.html',address);
+    destination.searchParams.set('mode','next-project');destination.searchParams.set('service',serviceKey);destination.searchParams.set('plan',practicePlan);
+    location.assign(destination.href);
+  });
+}
+

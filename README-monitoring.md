@@ -140,3 +140,18 @@ URLs and local HTML files can be opened. Real identity, server-side entitlement,
 licence/project authorization, versioned acceptance records, payment verification
 and trusted offline access are release blockers. Hnry alone is planned initially;
 other payment integrations remain future development. No production publication.
+
+## Monthly and annual project licence preview (v0.5)
+The proposed monthly fee is NZ$39 for one active named project in one selected
+service. An annual term for the same selected service is offered for review,
+with its fee, renewal, project-change entitlements, and concurrent project
+rules pending owner confirmation. No real billing occurs.
+Each practice workspace displays the selected billing period and its name.
+Start another project goes back through terms with the same service and plan,
+blocked until any dirty session is exported and verified. It creates a fresh
+local session, does not alter earlier exported files, and prefixes new archive
+filenames with a sanitised fictional project name. The review does not implement
+a persistent project register, real project authorisation or enforced archive
+project association. Do not import archives from other projects; a production
+stable project ID, project-aware archive format and authorised retrieval are
+required before commercial release.

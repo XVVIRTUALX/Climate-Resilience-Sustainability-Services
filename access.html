@@ -30,9 +30,16 @@
 <option value="water-quality">Water Quality</option>
 <option value="oxygen-security">Oxygen Security</option>
 </select>
+<label for="plan">Choose a payment period</label>
+<select id="plan" required>
+<option value="">Select monthly or annual</option>
+<option value="monthly">Monthly — proposed NZ$39 per project</option>
+<option value="annual">Annual — price to be confirmed</option>
+</select>
+<p id="planDetail" class="small">Both options are proposed licences for one selected service. No money is collected in this review.</p>
 <label for="project">Practice project name</label>
 <input id="project" type="text" maxlength="80" required autocomplete="off" placeholder="e.g. Sample harbour project">
-<p class="small">Use a made-up name only. This name labels the practice workspace for this visit; it is not a password or licence.</p>
+<p class="small">Use a made-up name only. Start a separate named workspace when a new project begins. The name is not a password or proof of licence.</p>
 </div>
 <p id="managementInfo" hidden>This separate review area lets the Director or Team Manager explore all eight services and the combined monitoring hub. It does not provide access to any customer records.</p>
 <div class="terms-step">
@@ -48,6 +55,10 @@
 </section>
 <aside class="entry-panel entry-payments">
 <h2>Licence &amp; payments</h2>
+<div class="licence-summary"><strong>Monthly per project</strong><span class="licence-price">NZ$39 <small>/ month (proposed)</small></span><p>One service and one active named project. Renew monthly while needed.</p></div>
+<div class="licence-summary"><strong>Annual service licence</strong><span class="licence-price">Price pending</span><p>One selected service for 12 months, with new project workspaces as successive projects start.</p></div>
+<p class="small">Proposed model: one active project at a time; terms, final prices, project-change entitlement, concurrent projects and any fees require approval.</p>
+<hr>
 <p><strong>Hnry — planned initial payment option</strong></p>
 <p>Invoice-based payments and supported card or bank methods are planned. Scan to Pay may be available for in-person payments. Awaiting provider confirmation.</p>
 <button type="button" class="entry-button" disabled>Secure sign-in / pay — not available</button>
